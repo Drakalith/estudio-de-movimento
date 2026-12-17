@@ -1,0 +1,230 @@
+{
+  "browser": "131.0.6778.204",
+  "metodo": "Medição numérica com Web Audio; não substitui ouvir em fones ou caixas.",
+  "erros": [],
+  "rede": [],
+  "editor": [
+    {
+      "tipo": "vento",
+      "em": 0.03,
+      "duracao": 3,
+      "canal": "ambiente",
+      "material": "pedra",
+      "volume": 1,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "trilha",
+      "em": 0.0697,
+      "duracao": 3,
+      "canal": "musica",
+      "material": "pedra",
+      "volume": 1,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "sino",
+      "em": 0.7,
+      "duracao": 2.33,
+      "canal": "efeitos",
+      "material": "pedra",
+      "volume": 0.3,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "passo",
+      "em": 1.3206,
+      "duracao": 0.17,
+      "canal": "efeitos",
+      "material": "pedra",
+      "volume": 1,
+      "pan": 0,
+      "origem": "arquivo"
+    },
+    {
+      "tipo": "passo",
+      "em": 1.7009,
+      "duracao": 0.17,
+      "canal": "efeitos",
+      "material": "pedra",
+      "volume": 1,
+      "pan": 0,
+      "origem": "sintese"
+    }
+  ],
+  "filme": [
+    {
+      "tipo": "vento",
+      "em": 0.03,
+      "duracao": 3,
+      "canal": "ambiente",
+      "material": "pedra",
+      "volume": 1,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "trilha",
+      "em": 0.061,
+      "duracao": 3,
+      "canal": "musica",
+      "material": "pedra",
+      "volume": 1,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "sino",
+      "em": 0.7,
+      "duracao": 2.33,
+      "canal": "efeitos",
+      "material": "pedra",
+      "volume": 0.3,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "trem",
+      "em": 3.03,
+      "duracao": 2.8,
+      "canal": "ambiente",
+      "material": "pedra",
+      "volume": 1,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "pena",
+      "em": 6.28,
+      "duracao": 1.58,
+      "canal": "efeitos",
+      "material": "pedra",
+      "volume": 1,
+      "pan": 0.3199999928474426,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "fogo",
+      "em": 6.84,
+      "duracao": 2.19,
+      "canal": "ambiente",
+      "material": "pedra",
+      "volume": 1,
+      "pan": -0.6299999952316284,
+      "origem": "sintese"
+    }
+  ],
+  "medicao": {
+    "amostragem": 44100,
+    "tremRMS": 0.03488634,
+    "silencioRMS": 0,
+    "penaRMS": 0.01059353,
+    "penaDireitaRMS": 0.01791269,
+    "pico": 0.1335699
+  },
+  "jogo": [
+    {
+      "tipo": "vento",
+      "em": 0.029,
+      "duracao": 12,
+      "canal": "ambiente",
+      "material": "pedra",
+      "volume": 0.78,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "folhas",
+      "em": 0.0493,
+      "duracao": 12,
+      "canal": "ambiente",
+      "material": "pedra",
+      "volume": 0.58,
+      "pan": -0.3400000035762787,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "trilha",
+      "em": 0.0813,
+      "duracao": 12,
+      "canal": "musica",
+      "material": "pedra",
+      "volume": 0.54,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "salto",
+      "em": 0.1887,
+      "duracao": 0.24,
+      "canal": "efeitos",
+      "material": "pedra",
+      "volume": 1,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "pouso",
+      "em": 1.161,
+      "duracao": 0.34,
+      "canal": "efeitos",
+      "material": "madeira",
+      "volume": 0.6218095238095238,
+      "pan": -0.5299999713897705,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "batida",
+      "em": 2.1188,
+      "duracao": 0.56,
+      "canal": "efeitos",
+      "material": "madeira",
+      "volume": 0.96,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "moeda",
+      "em": 5.21,
+      "duracao": 0.46,
+      "canal": "efeitos",
+      "material": "pedra",
+      "volume": 1,
+      "pan": 0.28999999165534973,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "passo",
+      "em": 5.329,
+      "duracao": 0.17,
+      "canal": "efeitos",
+      "material": "pedra",
+      "volume": 0.68,
+      "pan": -0.17000000178813934,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "passo",
+      "em": 5.6395,
+      "duracao": 0.17,
+      "canal": "efeitos",
+      "material": "pedra",
+      "volume": 0.68,
+      "pan": 0.17000000178813934,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "porta",
+      "em": 5.8485,
+      "duracao": 0.76,
+      "canal": "efeitos",
+      "material": "pedra",
+      "volume": 1,
+      "pan": 0.2199999988079071,
+      "origem": "sintese"
+    }
+  ]
+}

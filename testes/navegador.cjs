@@ -26,7 +26,7 @@ async function main(){
    assert(fs.statSync(file(filename)).size>256);
  };
  const screen=(p,name)=>p.screenshot({path:file(name+'.png')});
- const editor=path.join(root,process.env.EDITOR||'Estudio-Direcao-IA-v1.2.html');
+ const editor=path.join(root,process.env.EDITOR||'Estudio-Direcao-IA-v1.3.html');
  let page;
  try{
    page=await make(editor);const p=page,context=()=>p.evaluate(()=>Direcao.contexto()),click=sel=>p.click(sel),s=sel=>p.locator(sel).innerText();

@@ -46,7 +46,7 @@ swap("const key=poseAt(clip?.tracks?.[p.id],time),k=p===actor?{...key,x:0,y:0,z:
 swap("if(time===track[0].f)return track[0];","if(time===track[0].f)return {...track[0]};")
 swap("    return track[track.length-1];","    return {...track[track.length-1]};")
 # O jogo e a Cena compartilham o código do visor, geometria, hierarquia e amostragem.
-body=text('src/corpo.js')+'\n'+text('src/equilibrio.js')
+body=text('src/som.js')+'\n'+text('src/corpo.js')+'\n'+text('src/equilibrio.js')
 swap('const Movimento = (() => {',body+'\nconst Movimento = (() => {')
 swap('    return {version:3,name:data.name,parts,clips,arena:ArenaFisica.read(data.arena),scene,game,...(direcao?{direcao}:{}),',"""    CorpoDiretor.bind(parts,clips,direcao);
     return {version:3,name:data.name,parts,clips,arena:ArenaFisica.read(data.arena),scene,game,...(direcao?{direcao}:{}),""")
@@ -107,6 +107,16 @@ tail=tail.replace('<button id="vista-jogo"','<button id="abrir-lab" aria-expande
 tail=tail.replace('<div id="alerta-jogo"',text('src/lab.html').strip().replace('\n','').replace("'","&#39;")+'<div id="alerta-jogo"')
 tail=tail.replace('</style><main><header><strong>',text('src/lab.css').strip().replace('\n','').replace("'","&#39;")+'</style><main><header><strong>')
 
+# Mesa de áudio em game e integração com os eventos do motor real.
+tail=tail.replace('<button id="abrir-lab"',text('src/som.html').strip().replace('\n','').replace("'","&#39;")+'<button id="abrir-lab"')
+tail=tail.replace('</style><main><header><strong>',text('src/som.css').strip().replace('\n','').replace("'","&#39;")+'</style><main><header><strong>')
+tail=tail.replace("    const moving=Math.hypot(dx,dz)>1;","    walkSound(dt,oldX,oldZ);\n    const moving=Math.hypot(dx,dz)>1;")
+tail=tail.replace("  function keydown(e){\n    if(e.code==='KeyB'", """  function keydown(e){
+    if(e.target.closest?.('[data-palco]')&&/^(Arrow|Space|Digit|KeyB)/.test(e.code))return;
+    if(e.code==='KeyB'""")
+tail=tail.replace("addEventListener('wheel',e=>{if(dimension==='3d')", "addEventListener('wheel',e=>{if(e.target.closest?.('[data-palco],#lab'))return;if(dimension==='3d')")
+alerts=alerts.replace("  function notifyGame(event,itemId){","  function notifyGame(event,itemId){\n    soundEvent(event);")
+
 shared=['modelagem','textura-pixel','motor','superficie-nos','fisica-arena','visor-3d']
 snippet="function fontesJogo(){return "+json.dumps(shared)+".map(id=>document.getElementById(id).textContent).join('\\n');}"
 native=gameblock[:start_game]+snippet+"\nfunction executarJogoCena(config){\n"+text('src/jogo.js')+'\n'+alerts+tail
@@ -118,7 +128,7 @@ names=['modelagem','textura-pixel','motor','superficie-nos','fisica-arena','jogo
 core=text("src/diretor.js")
 base="\n".join(block(k) for k in names).replace(snippet,"function fontesJogo(){return "+json.dumps(libs,ensure_ascii=False)+";}")
 (ROOT/'api').mkdir(exist_ok=True)
-(ROOT/'api/motor.cjs').write_text("// Gerado por montar.py. Fonte: original.html e src/diretor.js\n"+base+'\n'+core+'\nmodule.exports={Movimento,ArenaFisica,Diretor,JogoCena,EstudioForma,Equilibrio};\n',encoding='utf-8')
+(ROOT/'api/motor.cjs').write_text("// Gerado por montar.py. Fonte: original.html e src/diretor.js\n"+base+'\n'+core+'\nmodule.exports={Movimento,ArenaFisica,Diretor,JogoCena,EstudioForma,Equilibrio,PalcoSom};\n',encoding='utf-8')
 # Reaproveita os triângulos do próprio visor. Nada é renderizado nem baixado no Node.
 visor=block('visor-3d')
 vec=visor[visor.index("  const add="):visor.index("  const vector=")]
@@ -129,9 +139,9 @@ mesh=mesh.replace('const value=buffer(vertices,gl.TRIANGLES);','const value=vert
 def optional(name):
     return text('src/'+name) if (ROOT/'src'/name).exists() else ''
 swap('</style>\n</head>',optional('painel.css')+'\n</style>\n</head>')
-swap('  <script id="modelagem">',optional('painel.html')+'\n  <script id="modelagem">')
+swap('  <script id="modelagem">',optional('painel.html').replace('<!--SOM_CSS-->',text('src/som.css')).replace('<!--SOM_HTML-->',text('src/som.html'))+'\n  <script id="modelagem">')
 swap("  <script>'use strict';\n\n(() => {\n  const M=Movimento, A=ArenaFisica;",'<script id="diretor-core">\n'+core+'\n</script>\n<script id="cinema">\n'+optional("cinema.js")+'\n</script>\n'+"  <script>'use strict';\n\n(() => {\n  const M=Movimento, A=ArenaFisica;")
 swap('  checkpoint=snapshot();historyButtons();\n\n  function tick(time) {','  checkpoint=snapshot();historyButtons();\n'+optional("painel.js")+'\n  function tick(time) {')
-(ROOT/'Estudio-Direcao-IA-v1.2.html').write_text(s,encoding="utf-8")
+(ROOT/'Estudio-Direcao-IA-v1.3.html').write_text(s,encoding="utf-8")
 print('Estúdio montado:',len(s.encode('utf8')),'bytes')
 

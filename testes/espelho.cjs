@@ -38,9 +38,9 @@ function plan(){
     actions.push({op:'chave',clipe:'suspenso',alvo:'cristal',f,y,ry});
     for(const s of ['e','d'])actions.push({op:'chave',clipe:'suspenso',alvo:'topo-'+s,f,y:y*.7,ry:-ry});
  }
- actions.push({op:'plano',id:'chegada',foco:'p1',clipe:'suspenso',camera:'orbita',segundos:3,legenda:'A escada não sobe.'},
-   {op:'plano',id:'passagem',foco:'p1',clipe:'suspenso',camera:'aproximar',segundos:3,legenda:'Ela se repete.'},
-   {op:'plano',id:'retorno',foco:'p1',clipe:'suspenso',camera:'afastar',segundos:3,legenda:'Você já disse isso antes.'});
+ actions.push({op:'plano',id:'chegada',foco:'p1',clipe:'suspenso',camera:'orbita',segundos:3,legenda:'A escada não sobe.',atmosfera:'noite',sons:[{tipo:'vento',duracao:3},{tipo:'trilha',duracao:3},{tipo:'sino',em:.67,volume:.3}]},
+   {op:'plano',id:'passagem',foco:'p1',clipe:'suspenso',camera:'aproximar',segundos:3,legenda:'Ela se repete.',atmosfera:'sombra',sons:[{tipo:'trem',em:0,duracao:2.8,entrada:.4,saida:.13}]},
+   {op:'plano',id:'retorno',foco:'p1',clipe:'suspenso',camera:'afastar',segundos:3,legenda:'Você já disse isso antes.',atmosfera:'brasa',sons:[{tipo:'pena',em:.25,pan:.32},{tipo:'fogo',em:.81,duracao:2.19,pan:-.63}]});
  return {base:D.summary(p).base,acoes:actions};
 }
 if(require.main===module){

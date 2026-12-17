@@ -1,0 +1,14 @@
+<div class="som-strip" data-palco>
+<button type="button" data-som="ativar" aria-pressed="false">Ligar som</button>
+<button type="button" data-som="mesa" title="Volumes e fontes de áudio">Mixar</button>
+<section data-som="painel" aria-label="Mesa de som" hidden>
+<div><strong>Som da cena</strong><button type="button" data-som="fechar" aria-label="Fechar mesa">×</button></div>
+<label>Geral<input type="range" data-canal="geral" min="0" max="100" value="58"></label>
+<label>Ambiente<input type="range" data-canal="ambiente" min="0" max="100" value="47"></label>
+<label>Efeitos<input type="range" data-canal="efeitos" min="0" max="100" value="72"></label>
+<label>Música<input type="range" data-canal="musica" min="0" max="100" value="28"></label>
+<div><select aria-label="Escolha a fonte" data-som="tipo"></select><button type="button" data-som="ouvir">Testar som</button></div>
+<label class="som-arq">Trocar por gravação nesta sessão<input type="file" data-som="arquivo" accept="audio/*"></label>
+<div><button type="button" data-som="restaurar">Voltar à síntese</button><small>2 MiB · 15 s máx.</small></div>
+<small data-som="mensagem" role="status">Ligue o som para testar. Nada é enviado.</small>
+</section></div>

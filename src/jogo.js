@@ -47,7 +47,7 @@
   cameraButton.hidden=!fixedScene;
   function toggleReview(){
     if(!fixedScene)return;
-    review=!review;keys.clear();
+    review=!review;keys.clear();if(review){acoustic.stop();ambientTimer=0;}
     cameraButton.textContent=review?'Voltar ao jogo':'Ver como na Cena';
     if(!review){cameraButton.blur();canvas.focus({preventScroll:true});}
   }
@@ -67,7 +67,7 @@
     for(const p of actorParts){
       const value={...M.jointPose(p,M.sample(c?.tracks[p.id],f))};
       if(blend?.[p.id])for(const key of ['x','y','z','rx','ry','r'])value[key]=blend[p.id][key]*(1-weight)+weight*value[key];
-      newPose[p.id]=value;
+      newPose[p.id]={...value};
       const v=p===actor?{...value,x:state.x-p.x,z:state.z-p.z,
         y:initial.y+(scene.start.lift||0)-state.y,ry:heading+value.ry}:value;
       tracks[p.id]=[{...feedback(p,v),f:0}];
@@ -85,6 +85,18 @@
       }
       const shift=Number.isFinite(low)?M.clamp(A.floor-state.y-low,-12,12):0;
       for(const m of matrices.values())m.y+=shift;
+    }
+    if(phys?.bloqueio){
+      // Após o impulso a mão pode ir além da caixa de repouso. Corrige o ator todo,
+      // nunca só o punho, para não abrir juntas nem atravessar o piso.
+      let over=0;
+      for(const q of actorParts){
+        const m=matrices.get(q.id);if(!m)continue;
+        for(const x of [-q.w/2,q.w/2])for(const y of [0,q.h])for(const z of [-q.d/2,q.d/2]){
+          const pt=M.point(m,x,y,z);over=Math.max(over,pt.y-A.floor);
+        }
+      }
+      if(over>.001)for(const m of matrices.values())m.y-=over;
     }
     return matrices;
   }
@@ -109,7 +121,41 @@
   // O mesmo controlador é usado pela fase incorporada e pelo HTML baixado.
   const ui=id=>document.getElementById(id);
   let chosen=null,block=null,activeTest=false,heldJump=false,requestJump=false,handHeight=33;
+  let ambientTimer=0,walkDistance=0,whichFoot=0;
+  const acoustic=PalcoSom.controls(document.querySelector('[data-palco]'),m=>{
+    if(m){ambientTimer=0;ambient(0);}
+  });
+  function ambient(dt){
+    const m=acoustic.state();if(!m||review)return;
+    if(ambientTimer>m.now)return;
+    ambientTimer=m.now+11.78;
+    m.play('vento',{duracao:12,volume:.78,entrada:.22,saida:.22});
+    m.play('folhas',{duracao:12,volume:.58,pan:-.34});
+    m.play('trilha',{duracao:12,volume:.54});
+  }
+  function walkSound(dt,oldX,oldZ){
+    ambient(dt);
+    if(!state.grounded||phys?.bloqueio){walkDistance=0;return;}
+    walkDistance+=Math.hypot(state.x-oldX,state.z-oldZ);
+    if(walkDistance>=43){
+      walkDistance%=43;whichFoot++;
+      acoustic.play('passo',{material:phys?.lastMaterial||'pedra',pan:whichFoot%2?-.17:.17,volume:.68});
+    }
+  }
+  function soundEvent(event){
+    if(event==='pulo')acoustic.play('salto');
+    if(event==='moeda')acoustic.play('moeda',{pan:.29});
+    if(event==='porta_aberta')acoustic.play('porta',{pan:.22});
+    if(event==='chegada')acoustic.play('sino',{volume:.42});
+  }
+  function soundImpact(e){
+    if(e.tipo==='pouso')acoustic.play('pouso',{material:e.material,volume:Math.min(.95,.1+e.impacto/210),pan:e.apoio==='esquerdo'?-.53:e.apoio==='direito'?.53:0});
+    if(e.tipo==='impacto')acoustic.play('batida',{material:e.material,volume:.96});
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){acoustic.stop();ambientTimer=0;}});
+
   const markEvent=e=>{
+    soundImpact(e);
     const hint=ui('last-contact');
     if(e.tipo==='pouso')hint.textContent='Pouso: '+e.apoio+' • '+e.impacto.toFixed(0)+' un/s';
     if(e.tipo==='impacto')hint.textContent='Corpo no chão • esperando apoio';
@@ -123,7 +169,7 @@
   function openLab(on=true){
     if(!eq)return;
     lab.hidden=!on;ui('abrir-lab').setAttribute('aria-expanded',String(on));
-    if(!on)slow=1;
+    if(!on){slow=1;ui('lento').checked=false;}
   }
   ui('abrir-lab').onclick=()=>openLab(lab.hidden);
   ui('fechar-lab').onclick=()=>openLab(false);
@@ -150,7 +196,7 @@
   ui('empurrar').onclick=()=>{if(eq)eq.nudge(2.35);};
   function resetPhysics(){
     if(!eq)return;
-    eq.reset(scene.start.lift);phys=eq.state();block=chosen=null;heldJump=requestJump=activeTest=false;
+    walkDistance=0;eq.reset(scene.start.lift);phys=eq.state();block=chosen=null;heldJump=requestJump=activeTest=false;
     ui('last-contact').textContent='Pule ou selecione um ensaio.';
   }
   function physics(dt){

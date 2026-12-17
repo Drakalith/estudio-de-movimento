@@ -8,17 +8,19 @@
 .dir-player button{border:0;background:none;border-radius:4px;min-width:22px;padding:3px;color:#a2e6d0;font-size:15px;line-height:1}
 .dir-player input{width:100%;min-width:40px;padding:0;accent-color:#83d8c0;height:6px;border:none}
 .dir-player output{flex:none;font:11px ui-monospace,monospace;color:#a9bec9}
+<!--SOM_CSS-->
 </style>
 <template id="dir-filme-fonte">
   <div class="dir-filme">
     <div class="dir-tela" data-film="area">
       <canvas data-film="sky"></canvas><canvas data-film="gl"></canvas><canvas data-film="overlay"></canvas>
-      <span data-film="badge"></span><p data-film="caption"></p>
+      <canvas data-film="atmo" class="dir-atmo"></canvas><span data-film="badge"></span><p data-film="caption"></p>
     </div>
     <div class="dir-player">
       <button type="button" data-film="play" aria-label="Reproduzir">▶︎</button>
       <input type="range" data-film="bar" aria-label="Tempo da prévia" min="0" max="1000" value="0">
       <output data-film="time">0.0 / 0.0 s</output>
+      <!--SOM_HTML-->
     </div>
   </div>
 </template>

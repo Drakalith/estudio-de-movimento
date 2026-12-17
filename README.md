@@ -4,9 +4,9 @@
 
 **Crie um personagem, filme uma cena e jogue com ele.**
 
-Versão 1.2 · Laboratório de física · Em português · Funciona no navegador
+Versão 1.3 · Laboratório de física · Em português · Funciona no navegador
 
-[Abrir o arquivo do editor](Estudio-Direcao-IA-v1.2.html) · [Baixar ZIP](https://github.com/Drakalith/estudio-de-movimento/archive/refs/heads/evolucao-fisica.zip) · [Guia técnico](docs/GUIA.md)
+[Abrir o arquivo do editor](Estudio-Direcao-IA-v1.3.html) · [Baixar ZIP](https://github.com/Drakalith/estudio-de-movimento/archive/refs/heads/evolucao-fisica.zip) · [Guia técnico](docs/GUIA.md)
 
 </div>
 
@@ -20,7 +20,7 @@ Imagine que você está dirigindo um pequeno filme. O robô acima se chama **Nim
 
 ## Experimente em um minuto
 
-1. No alto desta página, clique em **Baixar ZIP**. No Windows, clique com o botão direito no arquivo baixado e escolha **Extrair tudo**. Entre na pasta extraída e dê dois cliques em **Estudio-Direcao-IA-v1.2.html**. Se o GitHub mostrar um monte de texto quando você clica no HTML, volte e baixe o ZIP.
+1. No alto desta página, clique em **Baixar ZIP**. No Windows, clique com o botão direito no arquivo baixado e escolha **Extrair tudo**. Entre na pasta extraída e dê dois cliques em **Estudio-Direcao-IA-v1.3.html**. Se o GitHub mostrar um monte de texto quando você clica no HTML, volte e baixe o ZIP.
 2. Em **Direção IA**, abra **Exemplo: Nimbo e o portão**. Aperte ▶ para assistir. A câmera gira ao redor do Nimbo, chega perto e depois mostra o robô de lado. Clique em **Aplicar ao projeto** para usar esse exemplo.
 3. Em **Cena → Jogar**, segure **D** ou **→**. Pegue a moeda amarela, pise no botão vermelho, passe pelo portão e chegue à saída. **Espaço** pula, **R** reinicia e **Esc** volta à cena.
 
@@ -43,6 +43,14 @@ Imagine que você está dirigindo um pequeno filme. O robô acima se chama **Nim
 3. Com **Câmera lenta**, retire o apoio durante o voo. Sem a colisão lateral, a trajetória final muda.
 
 O jogo confere o que existe debaixo de cada pé antes de decidir o que acontece. O Nimbo não aprendeu sozinho: voltar a ficar em pé é uma regra do programa. A simulação considera o corpo como uma peça que pode tombar de lado, não cada osso individualmente. [Ensaios de apoio e recuperação](relatorios/equilibrio.json) · [Controlador](src/equilibrio.js)
+
+## Direção sonora
+
+[![Volume geral, ambiente, efeitos e música sobre o exemplo Espelho Vivo](docs/telas/mesa.png)](docs/telas/mesa.png)
+
+Clique em **Ligar som** no filme ou no jogo. **Mixar** controla ambiente, efeitos e música, permite testar 15 fontes e substituir uma fonte por uma gravação local durante a sessão. Assista ao primeiro plano: as folhas caem e o vento muda devagar. Quando o portão responde, o som vem do lado direito. Cada cena tem seu próprio relógio. O jogo responde ao salto, ao piso, à queda e ao portão. As fontes padrão são procedurais; não são gravações de estúdio.
+
+[Veja o plano de som e luz](docs/SONORIZACAO.md) · [Verificação digital](relatorios/som.json)
 
 ## O que mais dá para fazer sem programar?
 
@@ -78,7 +86,7 @@ Para as 31 peças do Nimbo, o teste reproduz a mesma câmera e pose em **Cena**,
 | Caminho | Para que serve |
 |---|---|
 | [original.html](original.html) + [montar.py](montar.py) | Base preservada e montagem do editor offline. |
-| [src/](src/) | Validação, rig, câmera, interface, jogo, equilíbrio. |
+| [src/](src/) | Validação, rig, câmera, interface, jogo, equilíbrio e som. |
 | [api/](api/) | Linha de comando, MCP local, exportação GLB e revisão de alterações. |
 | [testes/](testes/) | Testes do núcleo, navegador, exportação e integração opcional com modelo local. |
 | [docs/GUIA.md](docs/GUIA.md) | Instalação para desenvolvimento, comandos, limites e referências. |
