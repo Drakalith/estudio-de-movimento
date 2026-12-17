@@ -1,0 +1,74 @@
+{
+  "versao": 1,
+  "nome": "O Reflexo Entre Páginas",
+  "andar": 134,
+  "metrô": {
+    "letreiro": "Você já disse isso antes.",
+    "puxada": 2.7
+  },
+  "pausa": 0.46,
+  "zonas": {
+    "plataforma": {
+      "inicio": [
+        -48,
+        161
+      ],
+      "limites": [
+        -101,
+        49,
+        121,
+        594
+      ],
+      "alvo": [
+        -12,
+        477
+      ],
+      "raio": 86
+    },
+    "vagao": {
+      "inicio": [
+        97,
+        446
+      ],
+      "limites": [
+        80,
+        165,
+        342,
+        548
+      ],
+      "alvo": [
+        141,
+        520
+      ],
+      "raio": 44
+    },
+    "forja": {
+      "inicio": [
+        40,
+        -80
+      ],
+      "limites": [
+        -138,
+        125,
+        -118,
+        125
+      ],
+      "alvo": [
+        -59,
+        53
+      ],
+      "raio": 51
+    }
+  },
+  "travessia": {
+    "trilhos": 3.15,
+    "escuro": 0.76,
+    "escrita": 2.88
+  },
+  "cues": {
+    "embarque": "porta",
+    "viagem": "trem",
+    "papel": "pena",
+    "fundo": "fogo"
+  }
+}

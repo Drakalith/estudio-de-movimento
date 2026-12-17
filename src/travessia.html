@@ -1,0 +1,8 @@
+<main>
+  <div class="viewport"><canvas id="tela" aria-hidden="true"></canvas><canvas id="forma" tabindex="0" aria-label="Cena 3D. Use W A S D para andar e E para interagir."></canvas></div>
+  <header class="barra"><div><div class="serie">Estúdio de Movimento / recorte 01</div><h1 id="nome"></h1></div><div class="barra-right"><button id="reset" type="button">Recomeçar</button><!--SONS--></div></header>
+  <section class="placa" id="cartela" aria-label="Início"><div class="serie">Capítulo zero · entre mundos</div><h2>O último<br>vagão.</h2><p>Uma estação vazia, um trem que não devia estar ali e um som em outro mundo.</p><label><input id="com-som" type="checkbox" checked> Ligar áudio do ambiente</label><button type="button" class="prim" id="inicio">Entrar na estação →</button><p class="meta">Recorte jogável · 3D no Estúdio · arte de produção em andamento</p></section>
+  <div class="hud" id="guia-jogo" hidden><div class="linha-hud"><span class="tag" id="etapa">01 / Plataforma</span><p id="objetivo"></p></div><p class="controles">W A S D ou setas: andar · E: interagir · arrastar: olhar</p><button type="button" class="acao" id="acao" hidden>E · Interagir</button></div>
+  <p class="legenda" id="legenda" hidden aria-live="polite"></p><output class="estado" id="controle"></output><output id="estado"></output>
+  <div class="toque" aria-label="Andar com toque"><button data-move="KeyW" aria-label="Avançar">↑</button><button data-move="KeyA" aria-label="Esquerda">←</button><button data-move="KeyS" aria-label="Recuar">↓</button><button data-move="KeyD" aria-label="Direita">→</button></div>
+</main>

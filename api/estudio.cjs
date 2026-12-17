@@ -20,10 +20,12 @@ function run(){
     'aplicar <plano.json> <ticket>   Grava com revisão conferida.',
     'desfazer <base>             Volta à versão anterior.',
     'treino [gerações] [semente] [saida.json]   Simula; salva nova cópia opcional.',
+    'travessia <saida.html> [cena.json]   Gera o trecho editável e independente do metrô.',
     'jogo <saida.html>           Gera jogo 3D independente.',
     'glb <saida.glb>             Exporta modelo e clipes articulados.',
     'mcp [--gravar]             Atende um cliente por stdio (padrão: somente leitura).'
   ].join('\n'));return;}
+  if(cmd==='travessia')return out(save(file,require('./motor.cjs').HTMLTravessia(args[0]?JSON.parse(read(args[0],16384)):undefined),'.html'));
   if(cmd==='catalogo')return out(D.catalog());
   if(cmd==='novo'||cmd==='demo'){
     const p=M.newProject();return out(create(file,cmd==='demo'?D.compile(p,D.demo(p)).projeto:p));

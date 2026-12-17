@@ -4,9 +4,9 @@
 
 **Crie um personagem, filme uma cena e jogue com ele.**
 
-Versão 1.4 · Laboratório de física · Em português · Funciona no navegador
+Versão 1.5 · Recorte jogável e laboratório de física · Em português · Funciona no navegador
 
-[Abrir o arquivo do editor](Estudio-Direcao-IA-v1.4.html) · [Baixar ZIP](https://github.com/Drakalith/estudio-de-movimento/archive/refs/heads/evolucao-fisica.zip) · [Guia técnico](docs/GUIA.md)
+[Abrir o arquivo do editor](Estudio-Direcao-IA-v1.5.html) · [Baixar ZIP](https://github.com/Drakalith/estudio-de-movimento/archive/refs/heads/evolucao-fisica.zip) · [Guia técnico](docs/GUIA.md)
 
 </div>
 
@@ -18,9 +18,19 @@ Imagine que você está dirigindo um pequeno filme. O robô acima se chama **Nim
 
 **Onde fica o que eu fiz?** Use **Projeto → Baixar projeto** para guardar uma cópia que pode editar depois. **Baixar filme HTML** cria uma sessão para assistir e **Baixar fase** cria outra para jogar.
 
+## Jogue o prólogo por um instante: Último vagão
+
+[![A plataforma vazia do Estúdio com seus pilares amarelos e trilhos em perspectiva](docs/telas/reflexo-plataforma.png)](docs/telas/reflexo-plataforma.png)
+
+**Abra [Reflexo-Entre-Paginas.html](Reflexo-Entre-Paginas.html) → Entrar na estação.** Ande com **W A S D**. Use **E** para ler o que está escrito perto do túnel, entrar no trem e olhar pela janela. Espere a pena riscar o papel: o jogo devolve o controle dentro da forja.
+
+É um trecho em primeira pessoa, não o jogo todo. Plataforma, trem e forja foram montados em 3D; os sons são gerados no navegador e a arte ainda é provisória. Dentro do editor existe o botão **Último vagão**, que roda uma cópia separada da cena que você já estava editando.
+
+[Mais capturas e como editar o tempo da transição](docs/TRAVESSIA.md) · [O que ainda falta trazer da Bancada](docs/PONTE-BANCADA.md)
+
 ## Experimente em um minuto
 
-1. No alto desta página, clique em **Baixar ZIP**. No Windows, clique com o botão direito no arquivo baixado e escolha **Extrair tudo**. Entre na pasta extraída e dê dois cliques em **Estudio-Direcao-IA-v1.4.html**. Se o GitHub mostrar um monte de texto quando você clica no HTML, volte e baixe o ZIP.
+1. No alto desta página, clique em **Baixar ZIP**. No Windows, clique com o botão direito no arquivo baixado e escolha **Extrair tudo**. Entre na pasta extraída e dê dois cliques em **Estudio-Direcao-IA-v1.5.html**. Se o GitHub mostrar um monte de texto quando você clica no HTML, volte e baixe o ZIP.
 2. Em **Direção IA**, abra **Exemplo: Nimbo e o portão**. Aperte ▶ para assistir. A câmera gira ao redor do Nimbo, chega perto e depois mostra o robô de lado. Clique em **Aplicar ao projeto** para usar esse exemplo.
 3. Em **Cena → Jogar**, segure **D** ou **→**. Pegue a moeda amarela, pise no botão vermelho, passe pelo portão e chegue à saída. **Espaço** pula, **R** reinicia e **Esc** volta à cena.
 

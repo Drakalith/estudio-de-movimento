@@ -1,0 +1,171 @@
+{
+  "navegador": "131.0.6778.204",
+  "events": [
+    {
+      "tipo": "letreiro",
+      "tempo": 2.8,
+      "fase": "plataforma",
+      "zona": "plataforma",
+      "texto": "Você já disse isso antes."
+    },
+    {
+      "tipo": "porta",
+      "tempo": 5.5331,
+      "fase": "embarcar",
+      "zona": "plataforma",
+      "som": "porta"
+    },
+    {
+      "tipo": "embarque",
+      "tempo": 5.9331,
+      "fase": "embarcar",
+      "zona": "plataforma"
+    },
+    {
+      "tipo": "entrada",
+      "tempo": 5.9331,
+      "fase": "vagao",
+      "zona": "vagao"
+    },
+    {
+      "tipo": "controle",
+      "tempo": 5.9331,
+      "fase": "vagao",
+      "zona": "vagao",
+      "ativo": true
+    },
+    {
+      "tipo": "controle",
+      "tempo": 7.2496,
+      "fase": "corte",
+      "zona": "vagao",
+      "ativo": false
+    },
+    {
+      "tipo": "viagem",
+      "tempo": 7.2496,
+      "fase": "corte",
+      "zona": "vagao",
+      "som": "trem",
+      "duracao": 3.15
+    },
+    {
+      "tipo": "silencio",
+      "tempo": 10.4159,
+      "fase": "corte",
+      "zona": "vagao"
+    },
+    {
+      "tipo": "escrita",
+      "tempo": 11.6325,
+      "fase": "corte",
+      "zona": "vagao",
+      "som": "pena"
+    },
+    {
+      "tipo": "entrada",
+      "tempo": 14.5491,
+      "fase": "forja",
+      "zona": "forja"
+    },
+    {
+      "tipo": "controle",
+      "tempo": 14.5491,
+      "fase": "forja",
+      "zona": "forja",
+      "ativo": true
+    },
+    {
+      "tipo": "fogueira",
+      "tempo": 14.5491,
+      "fase": "forja",
+      "zona": "forja",
+      "som": "fogo"
+    },
+    {
+      "tipo": "diario",
+      "tempo": 16.6826,
+      "fase": "fim",
+      "zona": "forja"
+    }
+  ],
+  "som": [
+    {
+      "tipo": "vento",
+      "em": 0.029,
+      "duracao": 10,
+      "canal": "ambiente",
+      "material": "pedra",
+      "volume": 0.23,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "trem",
+      "em": 3.6688,
+      "duracao": 2.7,
+      "canal": "ambiente",
+      "material": "pedra",
+      "volume": 0.64,
+      "pan": 0.3799999952316284,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "porta",
+      "em": 7.0995,
+      "duracao": 0.76,
+      "canal": "efeitos",
+      "material": "pedra",
+      "volume": 0.85,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "trem",
+      "em": 9.3896,
+      "duracao": 3.15,
+      "canal": "ambiente",
+      "material": "pedra",
+      "volume": 0.89,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "pena",
+      "em": 13.7404,
+      "duracao": 1.64,
+      "canal": "efeitos",
+      "material": "pedra",
+      "volume": 0.82,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "fogo",
+      "em": 18.2306,
+      "duracao": 10,
+      "canal": "ambiente",
+      "material": "pedra",
+      "volume": 0.57,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "pena",
+      "em": 21.9893,
+      "duracao": 1.58,
+      "canal": "efeitos",
+      "material": "pedra",
+      "volume": 0.41,
+      "pan": 0,
+      "origem": "sintese"
+    }
+  ],
+  "gap": 1.2008,
+  "andouNaForja": [
+    -47.10000000000001,
+    13.813400000000794
+  ],
+  "erro": [],
+  "rede": []
+}
