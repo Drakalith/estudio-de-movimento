@@ -1,0 +1,93 @@
+/* Direção IA: área de revisão isolada, não altera o layout da bancada. */
+#dir-abrir { display:flex;align-items:center;gap:6px;background:#203e3b;border-color:#4e8379;color:#bbf7de;font-weight:670;white-space:nowrap }
+#dir-abrir:hover { background:#2f534b } #dir-abrir span{color:#eabd7b;font-size:15px;line-height:1}
+#dir-dialog { --foam:#a5ecd4; --cyan:#70c9b5; --surface:#111d25; --border:#31434c; --lite:#a8bbc1; width:min(1150px,calc(100vw - 30px));max-width:100%;padding:0;margin:auto;border:1px solid #3b505a;border-radius:17px;max-height:calc(100dvh - 28px);overflow:hidden;background:#101b23;color:#ebf0ed;box-shadow:0 32px 110px #0009;font:14px/1.46 system-ui,sans-serif }
+#dir-dialog[open]{display:flex;flex-direction:column}
+#dir-dialog::backdrop{background:#040e17c2;backdrop-filter:blur(7px)}
+#dir-dialog :focus-visible {outline:2px solid var(--cyan);outline-offset:2px}
+#dir-dialog h2{font-size:23px;letter-spacing:-.04em;line-height:1.15;margin:4px 0 0}
+#dir-dialog h3{font-size:17px;line-height:1.3;margin:17px 0 5px;letter-spacing:-.02em}
+#dir-dialog p:not([data-film]) { color:var(--lite);font-size:12px;line-height:1.55;margin:6px 0 14px }
+#dir-dialog button:not([data-film]) {font:600 12px/1.25 system-ui;padding:9px 12px;border-radius:7px;background:#1b2b36;border:1px solid #334854;min-height:34px}
+#dir-dialog button:not([data-film]):hover:not(:disabled){background:#263e4c;border-color:#507780}
+#dir-dialog button.dir-solid {color:#0c2825;background:var(--foam);border-color:var(--foam);font-weight:720}
+#dir-dialog button.dir-solid:hover:not(:disabled){background:#c4f5de;border-color:#c4f5de}
+#dir-dialog .dir-row,.dir-bar,.dir-head,.dir-footer{display:flex;gap:10px;align-items:center;justify-content:space-between}
+#dir-dialog .dir-row {flex-wrap:wrap}
+#dir-dialog .dir-head {padding:16px 22px;border-bottom:1px solid var(--border)}
+#dir-dialog .dir-kicker,#dir-dialog #dir-rev,#dir-stage,#dir-count {font:600 10px/1.4 ui-monospace,monospace;letter-spacing:.085em;color:#82b7b3}
+#dir-dialog #dir-rev{color:#91a5af;letter-spacing:0}
+#dir-dialog #dir-close{font-size:21px;padding:2px 10px;line-height:1}
+#dir-dialog .dir-layout{display:grid;grid-template-columns:minmax(290px,32%) 1fr;min-height:0;overflow:auto}
+#dir-dialog .dir-control,#dir-dialog .dir-view {min-width:0;min-height:0;overflow:auto;padding:19px 22px;scrollbar-width:thin;scrollbar-color:#34505d transparent}
+#dir-dialog .dir-control{background:#13212b;border-right:1px solid var(--border)}
+#dir-dialog .dir-view{padding-left:24px;padding-right:24px}
+#dir-dialog .dir-tabs{display:grid;padding:3px;grid-template-columns:1fr 1fr .8fr;gap:3px;border:1px solid var(--border);border-radius:9px;background:#0b171f}
+#dir-dialog .dir-tabs button{background:none;border-color:transparent;color:#b9cad1;padding:6px 0;min-height:29px}
+#dir-dialog .dir-tabs button[aria-pressed=true]{background:#294049;color:#edfffa;border-color:#3f5d62}
+#dir-dialog .dir-control label,#dir-copy-block label{color:#a9c0ca;font-weight:550;font-size:12px;margin:10px 0}
+#dir-dialog .dir-control label.dir-check {display:flex;align-items:center;gap:8px;line-height:1.5}
+#dir-dialog .dir-control input[type=checkbox]{flex:none;accent-color:var(--foam)}
+#dir-dialog select,#dir-dialog input:not([type=range]):not([type=checkbox]),#dir-dialog textarea{border:1px solid var(--border);font:13px/1.45 system-ui;color:#e2ecec;background:#0f1b23;min-width:0;width:100%;border-radius:7px;padding:8px 9px}
+#dir-dialog #dir-code,#dir-dialog #dir-copy-value{font:12px/1.55 ui-monospace,monospace;tab-size:2;resize:vertical}
+#dir-dialog .dir-control button.dir-solid,#dir-dialog .dir-ex,#dir-dialog #dir-lock,#dir-dialog #dir-refs {width:100%;margin-top:7px}
+#dir-dialog .dir-ex{background:transparent;color:#ffda9f;border-color:#645646}
+#dir-dialog .dir-dupla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:8px 0}
+#dir-dialog .dir-dupla label{margin:0}
+#dir-dialog details{border-top:1px solid var(--border);margin-top:14px;padding-top:12px}
+#dir-dialog summary{cursor:pointer;font-size:12px;font-weight:620;color:#b4ccd2}
+#dir-dialog #dir-identity{font:11px/1.6 ui-monospace,monospace;color:var(--foam);overflow-wrap:anywhere}
+#dir-dialog .dir-bar{font-size:15px;margin:0 0 12px}
+#dir-dialog .dir-bar strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#dir-stage{background:#263e42;color:#98e2c9;padding:5px 8px;border-radius:6px;white-space:nowrap}
+#dir-stage[data-draft=true]{background:#443727;color:#ffcc85}
+#dir-shots{display:flex;gap:7px;overflow-x:auto;padding:10px 0 5px;scrollbar-width:thin}
+#dir-dialog #dir-shots button{font:12px/1.5 system-ui;display:grid;text-align:left;gap:3px;min-width:119px;flex:1 0 auto;max-width:200px;color:#c7d6d9;padding:8px 10px}
+#dir-dialog #dir-shots button strong{display:block;overflow:hidden;text-overflow:ellipsis;max-width:165px}
+#dir-dialog #dir-shots button small{font:10px/1.3 ui-monospace,monospace;color:#91a6b1}
+#dir-dialog #dir-shots button[aria-pressed=true]{border-color:#5da998;background:#1f3b3c;color:#c8f4e7}
+#dir-dialog .dir-meta {justify-content:flex-end;margin-top:8px;gap:7px}
+#dir-dialog .dir-meta button{font-size:11px;padding:4px 9px;min-height:29px}
+#dir-count{margin-right:auto;font-size:11px;color:#a5bac5;letter-spacing:0}
+#dir-dialog .dir-result{font-size:12px;color:#aadacc;background:#152d30;border:1px solid #2f5050;padding:11px 13px;border-radius:8px;margin-top:12px;white-space:pre-line;overflow-wrap:anywhere}
+#dir-dialog .dir-result[data-state=error]{color:#ffc2ab;border-color:#7c4c42;background:#332525}
+#dir-dialog .dir-result[data-state=warning]{color:#f2cc94;border-color:#6a5034;background:#302a24}
+#dir-changes{max-height:138px;overflow:auto;margin:8px 0 0;padding-left:24px;font:12px/1.7 system-ui;color:#b5c4cd}
+#dir-dialog .dir-footer{border-top:1px solid var(--border);padding:12px 22px;background:#13202a}
+@media(max-width:800px){
+  #dir-dialog .dir-layout{grid-template-columns:1fr;display:block}
+  #dir-dialog .dir-control,#dir-dialog .dir-view{overflow:visible;padding:14px;border-right:0}
+  #dir-dialog .dir-head,#dir-dialog .dir-footer{padding:10px 14px}
+  #dir-dialog .dir-footer{gap:8px;flex-wrap:wrap}
+  #dir-dialog .dir-footer .dir-row{gap:6px}
+  #dir-dialog .dir-footer button:not([data-film]){font-size:11px;padding:7px 9px}
+  #dir-dialog h2{font-size:20px}
+  #dir-dialog #dir-rev{display:none}
+  #dir-dialog .dir-kicker{font-size:9px}
+}
+@media(max-width:550px){#dir-dialog{width:calc(100vw - 10px);max-height:calc(100dvh - 10px)}#dir-dialog .dir-head{padding:7px 14px}#dir-dialog .dir-kicker{display:none}#dir-dialog .dir-footer .dir-row:first-child{display:none}#dir-dialog .dir-footer .dir-row:last-child{width:100%}#dir-dialog .dir-footer .dir-row:last-child button{flex:1}}
+
+#dir-dialog .dir-control input[type=checkbox]{width:16px;height:16px;margin:0;padding:0}
+#dir-dialog .dir-control label:not(.dir-check){display:grid;gap:5px}
+#dir-dialog .dir-control label:not(.dir-check):not(:has(input,textarea,select)){display:block}
+#dir-dialog #dir-identity{font:12px/1.6 ui-monospace,monospace;overflow-wrap:anywhere;color:#a1dccc}
+#dir-dialog .dir-player button{font-family:Arial,system-ui,sans-serif}
+#dir-dialog #dir-viewer .dir-filme {width:min(100%,max(435px,calc((100dvh - 488px) * 1.7778)));margin:0 auto}
+#dir-dialog .dir-player{height:36px}
+#dir-dialog .dir-tela [data-film=caption]{font-size:clamp(12px,1vw,16px)}
+#dir-dialog #dir-shots button{min-width:120px;max-width:260px}
+#dir-dialog #dir-shots button small {max-width:170px;overflow:hidden;text-overflow:ellipsis}
+#dir-dialog .dir-head{padding-block:12px}
+#dir-dialog .dir-control,#dir-dialog .dir-view{padding-top:15px;padding-bottom:12px}
+#dir-dialog .dir-control details summary,.dir-view details summary{cursor:pointer}
+#dir-dialog .dir-tabs button{color:#b4c6cf}
+#dir-dialog button.dir-solid:not(:disabled){background:var(--foam);border-color:var(--foam);color:#132429}
+@media(max-width:800px){
+  #dir-dialog #dir-viewer .dir-filme{width:100%}
+  #dir-dialog .dir-view{border-top:1px solid var(--border)}
+}
+@media(max-width:610px){
+  #dir-dialog .dir-meta{flex-wrap:wrap}#dir-count{width:100%}
+  #dir-dialog .dir-control,#dir-dialog .dir-view{padding:12px}
+}
+

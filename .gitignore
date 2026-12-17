@@ -1,0 +1,15 @@
+node_modules/
+__pycache__/
+*.pyc
+*.log
+.env
+.env.*
+*.gguf
+*.anterior
+*.tmp
+saidas-de-teste/
+teste-v*/
+*.movimento.json
+*.glb
+exemplo.*
+

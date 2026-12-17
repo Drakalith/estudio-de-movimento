@@ -1,0 +1,60 @@
+
+// Escopo: modelos articulados da Direção. Não converte uma peça livre do usuário
+// em membro por semelhança de nome. Só um rig conhecido fornece os papéis.
+const CorpoDiretor=(()=>{
+  const axes=['rx','ry','r'],channels=['x','y','z',...axes];
+  const limits={
+    braco:[27,0,9],perna:[28,0,4],pe:[15,0,3],
+    asa:[16,22,9],fixo:[0,0,0]
+  };
+  function bind(parts,clips,d){
+    if(!d)return;
+    for(const rig of d.rigs){
+      if(!['guardiao','vaga-lume','farol'].includes(rig.modelo))continue;
+      const family=Movimento.descendants(parts,rig.id);
+      for(const q of parts){
+        if(!family.has(q.id))continue;
+        const role=Object.keys(rig.bones).find(k=>rig.bones[k]===q.id);
+        const name=role?.replace(/-(d|e)$/,'');
+        q.papelRig=q.id===rig.id?'raiz':Object.hasOwn(limits,name)?name:'fixo';
+      }
+    }
+    for(const c of clips){
+      if(c.origin!=='treino')continue;
+      const target=parts.find(q=>q.id===c.objective?.part);
+      if(!target?.papelRig)continue;
+      const problem=check(parts,c.tracks,target.id);
+      if(problem)c.diagnostico=problem;
+    }
+  }
+  function bodies(parts,id){
+    const root=parts.find(p=>p.id===id);
+    if(!root?.papelRig)return parts;
+    const family=Movimento.descendants(parts,id);
+    return parts.map(q=>family.has(q.id)&&q.papelRig==='fixo'?{...q,fixed:true}:q);
+  }
+  function axis(part,key){
+    const r=limits[part.papelRig],i=axes.indexOf(key);
+    return r&&i!==-1?[-r[i],r[i]]:null;
+  }
+  function check(parts,tracks,id){
+    if(!parts.some(p=>p.id===id&&p.papelRig==='raiz'))return '';
+    const family=Movimento.descendants(parts,id);
+    for(const p of parts){
+      if(!family.has(p.id))continue;
+      for(const key of tracks[p.id]??[]){
+        if(channels.some(k=>!Number.isFinite(key[k])))return 'Transformação inválida em '+p.name+'.';
+        if(p.id===id){
+          if(Math.hypot(key.rx,key.r)>22.01)return 'Inclinação acima do limite de estabilidade.';
+          continue;
+        }
+        if(Math.hypot(key.x,key.y,key.z)>.00001)return 'Encaixe deslocado: '+p.name+'.';
+        const lim=limits[p.papelRig];
+        if(lim&&axes.some((k,i)=>Math.abs(key[k])>(p.fixed?0:lim[i])+.001))return 'Encaixe fora do limite: '+p.name+'.';
+      }
+    }
+    return '';
+  }
+  return Object.freeze({bind,bodies,axis,check});
+})();
+

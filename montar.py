@@ -1,0 +1,117 @@
+"""Remonta o HTML offline e o módulo Node, sem dependências externas."""
+from pathlib import Path
+import re, json
+ROOT=Path(__file__).resolve().parent
+def text(p):return (ROOT/p).read_text(encoding="utf-8")
+s=text("original.html")
+def swap(a,b):
+    global s
+    if s.count(a)!=1:raise ValueError((a[:110],s.count(a)))
+    s=s.replace(a,b)
+swap("return {version:3,name:data.name,parts,clips,arena:ArenaFisica.read(data.arena),scene,game,", """const direcao=data.direcao&&typeof Diretor!=='undefined'?Diretor.read(data.direcao,parts,clips):null;
+    return {version:3,name:data.name,parts,clips,arena:ArenaFisica.read(data.arena),scene,game,...(direcao?{direcao}:{}),""")
+swap("const storageKey = 'brumaforte.estudio.movimento.v1';","const storageKey = 'brumaforte.estudio.direcao.v1';")
+swap("const saved = localStorage.getItem(storageKey);","const saved = localStorage.getItem(storageKey) ?? localStorage.getItem('brumaforte.estudio.movimento.v1');")
+swap('  <title>Estúdio de Movimento</title>','  <title>Estúdio de Movimento • Direção IA</title>')
+swap('        <details class="popover" id="menu-avisos">','        <button id="dir-abrir" type="button" title="Planejar, pré-visualizar e aplicar mudanças com uma LLM"><span aria-hidden="true">✦</span> Direção IA</button>\n        <details class="popover" id="menu-avisos">')
+swap('    if(event.altKey||event.target.closest',"""    if($('dir-dialog').open)return;
+    if(event.altKey||event.target.closest""")
+# Identifica módulos existentes para o player e o Node. Nada é carregado pela rede.
+for token,label in [('const TexturaPixel=','textura-pixel'),('function visor3D(','visor-3d'),('function executarJogoCena(','jogo-cena')]:
+    start=s.index(token)
+    marker=s.rindex('<script>',0,start)
+    s=s[:marker]+'<script id="'+label+'">'+s[marker+8:]
+def block(id):
+    hit=re.search(r'<script id="'+id+r'">([\s\S]*?)</script>',s)
+    assert hit,id
+    return hit[1]
+# O controle do personagem usa a mesma orientação da câmera.
+swap("const forward=[Math.sin(yaw),Math.cos(yaw)],right=[forward[1],-forward[0]];",
+     "const forward=[-Math.sin(yaw),-Math.cos(yaw)],right=[Math.cos(yaw),-Math.sin(yaw)];")
+swap("if(overlaps(o,oldX,state.z))state.x=oldX;","if(!overlaps(o,oldX,state.z))state.x=oldX;")
+swap("if(overlaps(o,state.x,oldZ))state.z=oldZ;","if(!overlaps(o,state.x,oldZ))state.z=oldZ;")
+swap("if(item.kind==='moeda')ring","if(item.kind==='moeda'&&!collected.has(item.id))ring")
+swap("const ground=[[-extent,0,centerZ-extent],[extent,0,centerZ-extent],[extent,0,centerZ+extent],[-extent,0,centerZ+extent]];",
+     "const ground=[[centerX-extent,0,centerZ-extent],[centerX+extent,0,centerZ-extent],[centerX+extent,0,centerZ+extent],[centerX-extent,0,centerZ+extent]];")
+swap("  notifyGame('inicio');\n  canvas.focus({preventScroll:true});","  reset();\n  canvas.focus({preventScroll:true});")
+swap("if(time<=track[0].f)return track[0];","""if(time<track[0].f)return Object.fromEntries(['x','y','z','rx','ry','r'].map(k=>[k,(track[0][k]||0)*time/track[0].f]));
+    if(time===track[0].f)return track[0];""")
+swap("const key=poseAt(clip?.tracks?.[p.id],time),k=p===actor?{...key,x:0,y:0,z:0}:key;","""const key=poseAt(clip?.tracks?.[p.id],time);
+      const k=p===actor?{...key,x:0,y:0,z:0}:p.parent&&p.fixed?{}:key;
+      if(p.parent&&p.joint&&!p.fixed){
+        const ranges=({hip:[[-20,110],[-25,25],[-25,25]],knee:[[-130,0],[0,0],[0,0]],ankle:[[-40,20],[0,0],[-12,12]]})[p.joint];
+        if(ranges){k.x=k.y=k.z=0;['rx','ry','r'].forEach((f,i)=>k[f]=Math.max(ranges[i][0],Math.min(ranges[i][1],k[f]||0)));}
+      }""")
+# A interpolação de treinamento continua no editor original, não em comandos remotos arbitrários.
+swap("if(time===track[0].f)return track[0];","if(time===track[0].f)return {...track[0]};")
+swap("    return track[track.length-1];","    return {...track[track.length-1]};")
+# O jogo e a Cena compartilham o código do visor, geometria, hierarquia e amostragem.
+body=text('src/corpo.js')
+swap('const Movimento = (() => {',body+'\nconst Movimento = (() => {')
+swap('    return {version:3,name:data.name,parts,clips,arena:ArenaFisica.read(data.arena),scene,game,...(direcao?{direcao}:{}),',"""    CorpoDiretor.bind(parts,clips,direcao);
+    return {version:3,name:data.name,parts,clips,arena:ArenaFisica.read(data.arena),scene,game,...(direcao?{direcao}:{}),""")
+swap('  function train(parts,arena,objective){\n    const m=model(parts,objective.part,arena);',"""  function train(parts,arena,objective){
+    const guarded=parts.some(p=>p.id===objective.part&&p.papelRig==='raiz');
+    parts=CorpoDiretor.bodies(parts,objective.part);
+    if(guarded)objective={...objective,rules:{...objective.rules,failFall:true,tilt:Math.min(objective.rules?.tilt??22,22)}};
+    const m=model(parts,objective.part,arena);""")
+swap("const bounds=M.joints[p.joint]?.[a?'r':'rx'];","""const axis=a?'r':'rx', guard=CorpoDiretor.axis(p,axis), joint=M.joints[p.joint]?.[axis];
+          const bounds=guard&&joint?[Math.max(guard[0],joint[0]),Math.min(guard[1],joint[1])]:guard??joint;""")
+swap("return {...best.trial,minError,generation,done,baseUsed:compatible,controller:", """const invalid=guarded?(CorpoDiretor.check(parts,best.trial.tracks,objective.part)||(best.trial.fallen||best.trial.peakTilt>22.01?'Corpo instável neste ensaio.':'')):'';
+      return {...best.trial,...(guarded?{guarded:true,invalid,...(invalid?{reached:false}:{})}:{}),minError,generation,done,baseUsed:compatible,controller:""")
+swap('  const currentTracks=()=>showResult&&result?result.tracks:clip().tracks;',"""  const currentTracks=()=>showResult&&result?result.tracks:clip().diagnostico?{}:clip().tracks;""")
+swap('      if(showResult&&result)return M.world(result.previewParts??project.parts,result.tracks,at);','      if(showResult&&result&&!result.invalid)return M.world(result.previewParts??project.parts,result.tracks,at);')
+swap("    $('guardar').disabled = running || !result || Boolean(result.diagnostic);","    $('guardar').disabled = running || !result || Boolean(result.diagnostic||result.invalid||(result.guarded&&!result.reached));")
+swap('    if (!result || training || result.diagnostic) return;','    if (!result || training || result.diagnostic || result.invalid || (result.guarded&&!result.reached)) return;')
+swap("      if(output.done){\n        training?.terminate();", """      if(output.invalid){
+        label('treino-info','Prévia bloqueada: '+output.invalid+' Mantida a postura de repouso.');
+        label('situacao','Ensaio instável');
+      }else if(output.guarded&&!output.reached)label('treino-info','Ensaio de movimento. Só pode salvar depois que alcançar o objetivo sem perder a estabilidade.');
+      if(output.done){
+        training?.terminate();""")
+swap("      status('Projeto aberto: ' + loaded.name);","""      status('Projeto aberto: ' + loaded.name);
+      if(loaded.clips.some(c=>c.diagnostico))editorAlert('Treino antigo fora dos limites: não será reproduzido. Treine de novo.','atencao');""")
+swap("    clipId = id;\n    frame = 0;","""    clipId = id;
+    if(clip().diagnostico)editorAlert('Treino não reproduzido: '+clip().diagnostico+' Treine novamente.','atencao');
+    frame = 0;""")
+swap('game:{...config,player:actor.id},scene:structuredClone(project.scene),pixelSize:Number', 'game:{...config,player:actor.id},camera:view.snapshot(),grid,scene:structuredClone(project.scene),pixelSize:Number')
+# Guarda os trechos físicos e de entrada do jogo original; elimina o desenhista paralelo.
+gameblock=block('jogo-cena')
+start_game=gameblock.index('function executarJogoCena(config){')
+alerts=gameblock[gameblock.index('  const gameAlerts='):gameblock.index('  const bounds=')]
+tail=gameblock[gameblock.index('  function overlaps(o,x,z){'):]
+tail=tail.replace("    notifyGame('inicio');", """    act='idle';actTime=0;heading=spawnFacing;lastPose=null;blend=null;previousAct=act;worldTime=0;
+    notifyGame('inicio');""")
+tail=tail.replace("  function keydown(e){","  function keydown(e){if(e.code==='KeyV'&&!e.repeat){toggleReview();return;}")
+tail=tail.replace("last=time;step(dt);if(webgl)drawWorldWebGL();else drawWorld();", "last=time;if(!review){worldTime+=dt;step(dt);}draw(dt);")
+tail=tail.replace("const run='('+executarJogoCena.toString()", "const run=fontesJogo()+'\\n;('+executarJogoCena.toString()")
+tail=tail.replace("image-rendering:pixelated}.game-webgl{z-index:2;pointer-events:none}", "image-rendering:auto}.game-view .pixelated{image-rendering:pixelated}#visor{z-index:2}.game-webgl{z-index:1;pointer-events:none}")
+tail=tail.replace('<button id="reiniciar">','<button id="vista-jogo" hidden>Ver como na Cena</button><button id="reiniciar">')
+shared=['modelagem','textura-pixel','motor','superficie-nos','fisica-arena','visor-3d']
+snippet="function fontesJogo(){return "+json.dumps(shared)+".map(id=>document.getElementById(id).textContent).join('\\n');}"
+native=gameblock[:start_game]+snippet+"\nfunction executarJogoCena(config){\n"+text('src/jogo.js')+'\n'+alerts+tail
+swap(gameblock,native)
+libs='\n'.join(block(k) for k in shared)
+assert '</script' not in libs.lower()
+
+names=['modelagem','textura-pixel','motor','superficie-nos','fisica-arena','jogo-cena']
+core=text("src/diretor.js")
+base="\n".join(block(k) for k in names).replace(snippet,"function fontesJogo(){return "+json.dumps(libs,ensure_ascii=False)+";}")
+(ROOT/'api').mkdir(exist_ok=True)
+(ROOT/'api/motor.cjs').write_text("// Gerado por montar.py. Fonte: original.html e src/diretor.js\n"+base+'\n'+core+'\nmodule.exports={Movimento,ArenaFisica,Diretor,JogoCena,EstudioForma};\n',encoding='utf-8')
+# Reaproveita os triângulos do próprio visor. Nada é renderizado nem baixado no Node.
+visor=block('visor-3d')
+vec=visor[visor.index("  const add="):visor.index("  const vector=")]
+mesh=visor[visor.index('  function mesh(kind){'):visor.index('  const lineData=[];')]
+assert 'const value=buffer(vertices,gl.TRIANGLES);' in mesh
+mesh=mesh.replace('const value=buffer(vertices,gl.TRIANGLES);','const value=vertices;')
+(ROOT/'api'/'geometria.cjs').write_text("// Gerado diretamente de visor3D.mesh no HTML original.\nconst cache=new Map();\n"+vec+mesh+"\nmodule.exports=mesh;\n",encoding='utf-8')
+def optional(name):
+    return text('src/'+name) if (ROOT/'src'/name).exists() else ''
+swap('</style>\n</head>',optional('painel.css')+'\n</style>\n</head>')
+swap('  <script id="modelagem">',optional('painel.html')+'\n  <script id="modelagem">')
+swap("  <script>'use strict';\n\n(() => {\n  const M=Movimento, A=ArenaFisica;",'<script id="diretor-core">\n'+core+'\n</script>\n<script id="cinema">\n'+optional("cinema.js")+'\n</script>\n'+"  <script>'use strict';\n\n(() => {\n  const M=Movimento, A=ArenaFisica;")
+swap('  checkpoint=snapshot();historyButtons();\n\n  function tick(time) {','  checkpoint=snapshot();historyButtons();\n'+optional("painel.js")+'\n  function tick(time) {')
+(ROOT/'Estudio-Direcao-IA-v1.1.html').write_text(s,encoding="utf-8")
+print('Estúdio montado:',len(s.encode('utf8')),'bytes')
+

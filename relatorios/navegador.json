@@ -1,0 +1,20 @@
+{
+  "browser": "131.0.6778.204",
+  "testes": [
+    "Prévia isolada e três câmeras; exportou filme e plano sem alterar a cena.",
+    "Jogo dentro do editor: portão aberto, alvo atingido e modo de teste descartado sem alterar o original.",
+    "Desfazer e refazer o lote completo como uma ação.",
+    "Ficha de quatro vistas e travas de identidade testadas.",
+    "JSON alterou só uma luva. Desfazer e recarregar preservaram todos os IDs.",
+    "Revisou só a primeira tomada e reabriu o JSON baixado no editor.",
+    "Direção por frase sem rede cria nova animação sem trocar nenhuma peça.",
+    "Filme autônomo offline avançou até o terceiro plano.",
+    "Jogo autônomo concluiu com a tecla D e reiniciou.",
+    "Painel estreito e uso offline sem conexões HTTP.",
+    "Conexão real pelo navegador com llama.cpp: pedido → receita → prévia → aplicação."
+  ],
+  "erros": [],
+  "acessosHTTP": [
+    "http://127.0.0.1:28788/v1/chat/completions"
+  ]
+}

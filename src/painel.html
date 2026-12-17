@@ -1,0 +1,97 @@
+<style id="dir-filme-css">
+.dir-filme{min-width:0;background:#0e1a25;border:1px solid #324656;overflow:hidden;border-radius:12px;color:#e4ecef}
+.dir-tela{aspect-ratio:16/9;position:relative;overflow:hidden;isolation:isolate;background:#121f2b}
+.dir-tela canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.dir-tela [data-film=caption]{position:absolute;bottom:5%;width:100%;text-align:center;text-wrap:balance;font:600 clamp(11px,1.1vw,19px)/1.25 system-ui;color:#fff;text-shadow:0 1px 3px #001018,0 1px 12px #001018;margin:0}
+.dir-tela [data-film=badge]{position:absolute;top:5%;left:3%;letter-spacing:.12em;color:#e7f3f6;font:600 clamp(8px,.76vw,12px)/1.25 ui-monospace,monospace}
+.dir-player{display:flex;align-items:center;gap:12px;height:42px;padding:0 14px}
+.dir-player button{border:0;background:none;border-radius:4px;min-width:22px;padding:3px;color:#a2e6d0;font-size:15px;line-height:1}
+.dir-player input{width:100%;min-width:40px;padding:0;accent-color:#83d8c0;height:6px;border:none}
+.dir-player output{flex:none;font:11px ui-monospace,monospace;color:#a9bec9}
+</style>
+<template id="dir-filme-fonte">
+  <div class="dir-filme">
+    <div class="dir-tela" data-film="area">
+      <canvas data-film="sky"></canvas><canvas data-film="gl"></canvas><canvas data-film="overlay"></canvas>
+      <span data-film="badge"></span><p data-film="caption"></p>
+    </div>
+    <div class="dir-player">
+      <button type="button" data-film="play" aria-label="Reproduzir">▶︎</button>
+      <input type="range" data-film="bar" aria-label="Tempo da prévia" min="0" max="1000" value="0">
+      <output data-film="time">0.0 / 0.0 s</output>
+    </div>
+  </div>
+</template>
+<dialog id="dir-dialog" aria-labelledby="dir-title">
+  <header class="dir-head">
+    <div><span class="dir-kicker">ESTÚDIO DE MOVIMENTO / 01</span><h2 id="dir-title">Direção IA</h2></div>
+    <div class="dir-row"><span id="dir-rev" title="Revisão atual"></span><button type="button" id="dir-close" aria-label="Fechar direção">×</button></div>
+  </header>
+  <div class="dir-layout">
+    <section class="dir-control">
+      <div class="dir-tabs" role="group" aria-label="Forma de criar">
+        <button type="button" data-form="simples" aria-pressed="true">Direção</button>
+        <button type="button" data-form="local">LLM local</button>
+        <button type="button" data-form="json">JSON</button>
+      </div>
+      <div data-panel-dir="simples">
+        <h3>O que vamos filmar?</h3>
+        <p>Escolha um modelo ou use o seu. Nenhuma peça muda até você aprovar.</p>
+        <label>Personagem ou objeto<select id="dir-modelo"><option value="guardiao">Nimbo · guardião</option><option value="vaga-lume">Lume · vaga-lume</option><option value="farol">Farol de âmbar</option><option value="atual">Manter a peça selecionada</option></select></label>
+        <div class="dir-dupla">
+          <label>Ação<select id="dir-gesto"></select></label>
+          <label>Câmera<select id="dir-camera"></select></label>
+        </div>
+        <label id="dir-cor-rotulo">Acabamento<select id="dir-cor"></select></label>
+        <label class="dir-check"><input type="checkbox" id="dir-jogo">Montar também uma fase 3D jogável</label>
+        <button type="button" class="dir-solid" id="dir-receita">Pré-visualizar direção</button>
+        <button type="button" class="dir-ex" id="dir-demo">Exemplo: Nimbo e o portão</button>
+        <p class="dir-tip">Um personagem, três planos e uma fase. Depois de aplicar, vá a Cena → Jogar.</p>
+      </div>
+      <div data-panel-dir="local" hidden>
+        <h3>Dirija com suas palavras</h3>
+        <p>Use comandos curtos, com um objeto, um gesto e uma câmera. Veja a interpretação antes de aplicar.</p>
+        <label>Pedido<textarea id="dir-pedido" rows="4" maxlength="600">Crie um robô azul acenando, câmera de frente, sem jogo.</textarea></label>
+        <label class="dir-check"><input type="checkbox" id="dir-atual">Só animar a seleção, sem trocar a identidade</label>
+        <button type="button" id="dir-offline" class="dir-solid">Interpretar sem modelo</button>
+        <details id="dir-conectar"><summary>Usar meu servidor local</summary>
+        <p>Somente o pedido e o formato de resposta irão para 127.0.0.1. O editor não envia arquivos ou imagens.</p>
+        <div class="dir-dupla"><label>Porta<input type="number" id="dir-porta" value="8788" min="1024" max="65535"></label><label>Modelo<input id="dir-nome-llm" value="local" maxlength="80"></label></div>
+        <label class="dir-check"><input type="checkbox" id="dir-schema" checked>Exigir JSON Schema (llama.cpp)</label>
+        <button type="button" id="dir-gerar" class="dir-solid">Pedir à LLM local</button>
+        <button type="button" id="dir-cancel" hidden>Cancelar pedido</button>
+        <p>Compatível com /v1/chat/completions. Sem servidor? Use o modo JSON em qualquer chat.</p></details>
+        <p id="dir-interp" class="dir-tip"></p>
+      </div>
+      <div data-panel-dir="json" hidden>
+        <h3>Qualquer LLM</h3>
+        <p>Copie o contexto para o seu chat, acrescente o pedido e cole a resposta aqui.</p>
+        <div class="dir-dupla"><button type="button" id="dir-copy">Copiar contexto</button><button type="button" id="dir-example">Exemplo</button></div>
+        <label>Plano de edição<textarea spellcheck="false" rows="10" id="dir-code" maxlength="65536" placeholder='{"op":"gesto","tipo":"acenar","alvo":"p1"}'></textarea></label>
+        <button type="button" class="dir-solid" id="dir-check">Validar e pré-visualizar</button>
+        <div class="dir-dupla"><button type="button" id="dir-plan-save">Baixar plano</button><button type="button" id="dir-catalog">Catálogo</button></div>
+        <p class="dir-tip">O contexto contém nomes e posições, sem imagens. Confira os dados antes de colar em outro serviço.</p>
+      </div>
+      <details class="dir-controls-more" id="dir-identidade"><summary>Identidade e proteção</summary>
+        <label>Peça do projeto atual<select id="dir-peca"></select></label>
+        <div id="dir-identity"></div>
+        <button type="button" id="dir-lock">Proteger conjunto</button>
+        <p>Protege a aparência e a estrutura do ramo contra planos da IA. Poses continuam liberadas. O editor manual pode alterar peças protegidas.</p>
+        <button type="button" id="dir-refs">Baixar referência em 4 vistas</button>
+      </details>
+    </section>
+    <section class="dir-view">
+      <div class="dir-bar"><strong id="dir-projeto">Prévia</strong><span id="dir-stage">ORIGINAL</span></div>
+      <div id="dir-viewer"></div>
+      <nav id="dir-shots" aria-label="Planos da sequência"></nav>
+      <div class="dir-row dir-meta"><span id="dir-count"></span><button type="button" id="dir-setshot">Editar plano</button><button type="button" id="dir-savefilm">Baixar filme HTML</button></div>
+      <div class="dir-result" id="dir-result" role="status" aria-live="polite"></div>
+      <details id="dir-diff"><summary>Ver alterações previstas</summary><ol id="dir-changes"></ol></details>
+      <div id="dir-copy-block" hidden><label>Copie com Ctrl+C<textarea id="dir-copy-value" readonly rows="4"></textarea></label></div>
+    </section>
+  </div>
+  <footer class="dir-footer">
+    <div class="dir-row"><button type="button" id="dir-undo">Desfazer</button><button type="button" id="dir-redo">Refazer</button></div>
+    <div class="dir-row"><button type="button" id="dir-original">Descartar prévia</button><button type="button" id="dir-apply" class="dir-solid" disabled>Aplicar ao projeto</button></div>
+  </footer>
+</dialog>
