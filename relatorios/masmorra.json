@@ -1,0 +1,288 @@
+{
+  "browser": "131.0.6778.204",
+  "irregular": {
+    "fase": "saida",
+    "t": 13.60010000000006,
+    "x": 3.999999999999993,
+    "z": 462.04999999999933,
+    "antes": [
+      3.999999999999993,
+      456.39999999999935
+    ],
+    "queda": 0.2169096673255524,
+    "angulo": 1.49258042939904,
+    "contato": "ambos",
+    "quedas": 1,
+    "recuperacoes": 1,
+    "apoios": [
+      true,
+      true
+    ],
+    "tocha": true,
+    "acender": false,
+    "neutro": false,
+    "controle": false,
+    "enemies": [
+      {
+        "x": 18.089724246730256,
+        "z": 321.67205392105865,
+        "yaw": -5.731577788519046,
+        "id": "vigia-1"
+      },
+      {
+        "x": -7.068257851496571,
+        "z": 367.48616370151217,
+        "yaw": 6.675830034324294,
+        "id": "vigia-2"
+      }
+    ],
+    "alerted": true,
+    "finish": true,
+    "events": [
+      {
+        "quedaCm": 172,
+        "piso": "degrau",
+        "tipo": "descida",
+        "t": 0,
+        "phase": "descida"
+      },
+      {
+        "tipo": "pouso",
+        "t": 1.0001,
+        "apoio": "esquerdo",
+        "impacto": 282.75,
+        "material": "pedra",
+        "torque": 2.715,
+        "erro": 6.1,
+        "phase": "descida"
+      },
+      {
+        "tipo": "queda",
+        "t": 1.0001,
+        "inclinacao": 0,
+        "phase": "descida"
+      },
+      {
+        "tipo": "chao",
+        "t": 2.0001,
+        "inclinacao": 85.37,
+        "phase": "impacto"
+      },
+      {
+        "tipo": "impacto",
+        "t": 2.0001,
+        "material": "pedra",
+        "phase": "impacto"
+      },
+      {
+        "tipo": "erguendo",
+        "t": 3.0501,
+        "inclinacao": 85.36,
+        "phase": "impacto"
+      },
+      {
+        "tipo": "apoio",
+        "t": 4.2501,
+        "inclinacao": 1.84,
+        "phase": "impacto"
+      },
+      {
+        "tipo": "recuperou",
+        "t": 4.2501,
+        "phase": "impacto"
+      },
+      {
+        "quedas": 1,
+        "recuperacoes": 1,
+        "tipo": "controle_devolvido",
+        "t": 4.2501,
+        "phase": "explorar"
+      },
+      {
+        "tipo": "passo",
+        "t": 5.6668,
+        "phase": "explorar"
+      },
+      {
+        "tipo": "passo",
+        "t": 6.1168,
+        "phase": "explorar"
+      },
+      {
+        "tipo": "passo",
+        "t": 6.5668,
+        "phase": "explorar"
+      },
+      {
+        "tipo": "passo",
+        "t": 7.0668,
+        "phase": "explorar"
+      },
+      {
+        "tipo": "tocha_pegada",
+        "t": 7.2168,
+        "phase": "fuga"
+      },
+      {
+        "tipo": "passo",
+        "t": 8.4501,
+        "phase": "fuga"
+      },
+      {
+        "tipo": "passo",
+        "t": 8.8501,
+        "phase": "fuga"
+      },
+      {
+        "tipo": "passo",
+        "t": 9.2501,
+        "phase": "fuga"
+      },
+      {
+        "tipo": "passo",
+        "t": 9.6501,
+        "phase": "fuga"
+      },
+      {
+        "tipo": "passo",
+        "t": 10.0501,
+        "phase": "fuga"
+      },
+      {
+        "tipo": "esqueletos_detectaram",
+        "t": 10.4001,
+        "phase": "fuga"
+      },
+      {
+        "tipo": "passo",
+        "t": 10.4501,
+        "phase": "fuga"
+      },
+      {
+        "tipo": "esqueleto_proximo",
+        "t": 10.5001,
+        "phase": "fuga"
+      },
+      {
+        "tipo": "passo",
+        "t": 11.7001,
+        "phase": "fuga"
+      },
+      {
+        "tipo": "passo",
+        "t": 12.1001,
+        "phase": "fuga"
+      },
+      {
+        "tipo": "passo",
+        "t": 12.5001,
+        "phase": "fuga"
+      },
+      {
+        "tipo": "passo",
+        "t": 12.9001,
+        "phase": "fuga"
+      },
+      {
+        "tipo": "passo",
+        "t": 13.3001,
+        "phase": "fuga"
+      },
+      {
+        "tipo": "saida",
+        "t": 13.6001,
+        "phase": "saida"
+      }
+    ],
+    "bloco": {
+      "id": "__bloco",
+      "kind": "plataforma",
+      "x": 4,
+      "z": -112,
+      "w": 22,
+      "d": 48,
+      "h": 33,
+      "material": "pedra"
+    }
+  },
+  "plano": {
+    "fase": "explorar",
+    "t": 1.3666000000000065,
+    "x": 14,
+    "z": -112,
+    "antes": [
+      14,
+      -112
+    ],
+    "queda": 0,
+    "angulo": 0,
+    "contato": "ambos",
+    "quedas": 0,
+    "recuperacoes": 0,
+    "apoios": [
+      true,
+      true
+    ],
+    "tocha": false,
+    "acender": false,
+    "neutro": false,
+    "controle": true,
+    "enemies": [
+      {
+        "x": 66,
+        "z": 314,
+        "yaw": 0,
+        "id": "vigia-1"
+      },
+      {
+        "x": -61,
+        "z": 394,
+        "yaw": 32,
+        "id": "vigia-2"
+      }
+    ],
+    "alerted": false,
+    "finish": false,
+    "events": [
+      {
+        "quedaCm": 172,
+        "piso": "plano",
+        "tipo": "descida",
+        "t": 0,
+        "phase": "descida"
+      },
+      {
+        "tipo": "pouso",
+        "t": 1.1166,
+        "apoio": "ambos",
+        "impacto": 316.58,
+        "material": "pedra",
+        "torque": 0,
+        "erro": 0,
+        "phase": "descida"
+      },
+      {
+        "tipo": "corrigindo",
+        "t": 1.1166,
+        "inclinacao": 0,
+        "phase": "descida"
+      },
+      {
+        "tipo": "apoio",
+        "t": 1.3166,
+        "inclinacao": 0,
+        "phase": "impacto"
+      },
+      {
+        "quedas": 0,
+        "recuperacoes": 0,
+        "tipo": "controle_devolvido",
+        "t": 1.3166,
+        "phase": "explorar"
+      }
+    ],
+    "bloco": null
+  },
+  "errors": [],
+  "network": []
+}

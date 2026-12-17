@@ -15,11 +15,11 @@ const OficinaMalha=(()=>{
   const defs={
     tecido:'#395e49',costura:'#2b453b',punho:'#3a554a',bolso:'#3c6555',capuz:'#3d6252',cordao:'#b4ab92',
     calca:'#666760',barra:'#515653',sapato:'#66867f',sola:'#b9c7ba',cadarco:'#c5cbc1',
-    pele:'#d19b7f',labio:'#8e5b4a',cabelo:'#625042',mecha:'#775e48',olho:'#e7d9c0',iris:'#667163',pupila:'#2e2b28',
-    brilho:'#f6edd9',sobrancelha:'#51392e',vidro:'#3edace',aura:'#62e4dd'
+    pele:'#d19b7f',labio:'#8e5b4a',cabelo:'#625042',mecha:'#775e48',fios:'#795f4b',barba:'#9a7565',olho:'#e7d9c0',iris:'#667163',pupila:'#2e2b28',
+    anel:'#413829',cilios:'#4e3029',narina:'#633a32','labio-luz':'#cb826c',reflet:'#714930','metal-ilhos':'#896e52',brilho:'#f6edd9',sobrancelha:'#51392e',vidro:'#3edace',aura:'#62e4dd'
   };
   const specDefault={
-    pessoa:{v:1,tipo:'pessoa',parametros:{ombros:1,cabeca:1,tecido:1,calca:1,altura:1},cores:{},ajustes:[],pincel:[]},
+    pessoa:{v:1,tipo:'pessoa',retrato:2,parametros:{ombros:1,cabeca:1,tecido:1,calca:1,altura:1},cores:{},ajustes:[],pincel:[]},
     perfil:{v:1,tipo:'perfil',perfil:{lados:20,aneis:[[0,0,0,3,3],[6,0,0,13,11],[17,0,0,18,15],[30,0,0,17,15],[43,1,0,12,11],[58,3,0,8.5,7.5],[73,7,2,5.2,4.3],[88,16,3,2.9,2.2],[96,22,5,.7,.6]]},fx:{brilho:.66,raio:20,particulas:34,rosto:true},cores:{},ajustes:[],pincel:[]}
   };
   const bones=[['',null,[0,44,0] ],['pescoco','',[0,29,0] ],['cabeca','pescoco',[0,19,0] ],
@@ -28,15 +28,16 @@ const OficinaMalha=(()=>{
     ['quadril','',[0,94,0] ],['perna-e','quadril',[-10,92,0] ],['joelho-e','perna-e',[-10,128,1] ],['pe-e','joelho-e',[-10,158,0] ],
     ['perna-d','quadril',[10,92,0] ],['joelho-d','perna-d',[10,128,1] ],['pe-d','joelho-d',[10,158,0] ]];
   const joints=Object.fromEntries(bones.map((v,i)=>[v[0],i]));
-  const regions=['tecido','costura','punho','bolso','capuz','cordao','calca','barra','sapato','sola','cadarco','pele','labio','cabelo','mecha','olho','iris','pupila','brilho','sobrancelha','vidro','aura'];
+  const regions=['tecido','costura','punho','bolso','capuz','cordao','calca','barra','sapato','sola','cadarco','pele','labio','cabelo','mecha','fios','barba','olho','iris','pupila','brilho','sobrancelha','vidro','aura','anel','cilios','narina','labio-luz','reflet','metal-ilhos'];
   const idFor=(base,tag)=>tag?base+'-'+tag:base;
   function spec(raw){
     const type=raw?.tipo;
     check(raw?.v===1&&['perfil','pessoa'].includes(type),'formato de malha inválido');
-    fields(raw,['v','tipo','parametros','perfil','fx','cores','ajustes','pincel'],'malha');
+    fields(raw,['v','tipo','parametros','perfil','fx','cores','ajustes','pincel','retrato'],'malha');
     const c=raw.cores??{},params=raw.parametros??{};
     fields(c,regions,'cores');
     const out={v:1,tipo:type};
+    if(raw.retrato!==undefined){check(type==='pessoa'&&raw.retrato===2,'versão de retrato inválida');out.retrato=2;}
     if(type==='pessoa'){
       fields(params,['ombros','cabeca','tecido','calca','altura'],'parâmetros');
       out.parametros={};
@@ -172,7 +173,7 @@ const OficinaMalha=(()=>{
   }
   function baked(raw,shape){
     const m=shell(raw,shape),N=m.vertices.map(()=>[0,0,0]), colors=new Map(raw.pincel.map(p=>[p.face,p.cor]));
-    const group=new Map(), palette=Object.assign({},defs,raw.cores);
+    const group=new Map(),groupReg=new Map(), palette=Object.assign({},defs,raw.cores);
     const divisions=new Map();
     const nearest=[];
     for(const [i,f] of m.faces.entries()){
@@ -180,12 +181,16 @@ const OficinaMalha=(()=>{
       if(Math.hypot(...n)<1e-7)continue;
       for(const k of j)N[k]=add(N[k],n);
       const color=colors.get(i)??palette[f.reg];check(color,'grupo de faces desconhecido');
-      if(!group.has(color))group.set(color,[]);
-      group.get(color).push(...j);nearest.push({i,inds:j,reg:f.reg,color});
+      const mat=color+':'+f.reg;
+      if(!group.has(mat)){group.set(mat,[]);groupReg.set(mat,f.reg);}
+      group.get(mat).push(...j);nearest.push({i,inds:j,reg:f.reg,color});
       if(!divisions.has(f.reg))divisions.set(f.reg,i);
     }
+    // Decorações muito finas podem unir linhas; não exportar normais nulas ou NaN.
+    for(let i=0;i<N.length;i++)if(Math.hypot(...N[i])<1e-8)N[i]=[0,0,1];
+    check(m.vertices.length<=15000&&m.faces.length<=30000,'molde acima do orçamento de vértices ou faces');
     const sample=i=>m.vertices[i].p;
-    return {points:m.vertices,faces:nearest,normals:N.map(unit),groups:[...group.entries()].map(([c,i])=>({cor:c,ids:new Uint16Array(i)})),
+    return {points:m.vertices,faces:nearest,normals:N.map(unit),groups:[...group.entries()].map(([c,i])=>({cor:c.slice(0,7),ids:new Uint16Array(i),reg:groupReg.get(c)})),
       indices:new Uint16Array(nearest.flatMap(f=>f.inds)),
       regiao:[...divisions.entries()],vertices:m.vertices.length,triangulos:nearest.length,sample};
   }
@@ -202,21 +207,28 @@ const OficinaMalha=(()=>{
       w.basis[0][1]*n[0]+w.basis[1][1]*n[1]+w.basis[2][1]*n[2],
       w.basis[0][2]*n[0]+w.basis[1][2]*n[1]+w.basis[2][2]*n[2]];
     const data=new Float32Array(source.vertices*6);
+    const blink=clamp(Number(filter?.piscar)||0,0,1);
     for(const [i,v] of source.points.entries()){
       const a=framesFor(v.tag),c=framesFor(v.tag2),alpha=v.tag===v.tag2?0:v.t;
       const p0=M.point(a,...ds(v.tag,v.p)),p1=alpha?M.point(c,...ds(v.tag2,v.p)):p0,p=['x','y','z'].map(k=>lerp(p0[k],p1[k],alpha));
+      if(blink&&v.piscar)for(let j=0;j<3;j++)p[j]+=blink*v.piscar*shape*a.basis[1][j];
       const na=transformVec(source.normals[i],a),nb=alpha?transformVec(source.normals[i],c):na,n=unit(na.map((x,j)=>lerp(x,nb[j],alpha)));
       data.set(p,i*6);data.set(n,i*6+3);
     }
     return data;
   }
-  const modelo=tipo=>spec(structuredClone(specDefault[tipo]));
+  const modelo=tipo=>{
+    const r=structuredClone(specDefault[tipo]);
+    if(tipo==='pessoa')r.parametros.calca=1.055;
+    if(tipo==='pessoa')r.cores={pele:'#db9875',labio:'#a05a4b',barba:'#9d7056',olho:'#cbb9a6',iris:'#596d54',pupila:'#201c1b',brilho:'#fffce9',sobrancelha:'#4b3125',cabelo:'#402718',mecha:'#513420',fios:'#6a432b',tecido:'#295b4d',bolso:'#2b6050',costura:'#203b35',punho:'#29493d',capuz:'#2b5143',cordao:'#c6bca2',calca:'#585f60',sapato:'#3f6258'};
+    return spec(r);
+  };
   function rig(root,M){
     const h=root.malhaNativa.parametros.altura;
     return bones.slice(1).map(([tag,parent,p])=>{
       const orig=bones[joints[parent]][2],d=p.map((x,i)=>(x-orig[i])*h);
       const type=tag.split('-')[0];
-      const dims={pescoco:[12,12,12],cabeca:[21,23,19],quadril:[28,8,18],perna:[11,36,12],joelho:[10,30,10],pe:[10,11,21],
+      const dims={pescoco:[12,12,12],cabeca:[21,23,19],quadril:[28,8,18],perna:[11,36,12],joelho:[10,30,10],pe:[10,root.malhaNativa.retrato===2?14.4:11,21],
         ombro:[13,25,13],cotovelo:[11,25,11],mao:[8,10,7]};
       const [w,height,depth]=dims[type];
       return {...M.part(idFor(root.id,tag),tag,idFor(root.id,parent),d[0],d[1],w*h,height*h,'capsula','#66746d'),
@@ -270,24 +282,39 @@ const OficinaMalha=(()=>{
   function poses(M,base,frame,kind='corrida'){
     const theta=tau*frame/28,s=Math.sin(theta),c=Math.cos(theta),k={};
     const put=(tag,v)=>{k[idFor(base,tag)]=[{...M.blank,...Object.fromEntries(Object.entries(v).map(([k,n])=>[k,n===0?0:n])),f:0}];};
-    if(kind==='parado'){put('',{r:-1});put('cabeca',{ry:2,r:1});put('ombro-e',{r:5});put('ombro-d',{r:-4});return k;}
-    put('',{y:-3.1*(1+Math.cos(2*theta)),rx:-8,ry:2*c,r:2.6*s});
-    put('cabeca',{rx:5,ry:-4*c,r:-2*s});
-    for(const [tag,side] of [['e',-1],['d',1]]){
-      const a=side*s;
-      put('ombro-'+tag,{rx:-26*a,r:-side*5});
-      put('cotovelo-'+tag,{rx:-26+12*a});
-      put('mao-'+tag,{rx:-5});
-      put('perna-'+tag,{rx:36*a});
-      put('joelho-'+tag,{rx:-5-63*Math.max(0,-a)**1.35});
-      put('pe-'+tag,{rx:8+11*a});
+    if(kind==='parado'){
+      put('',{r:-.45});put('cabeca',{ry:1.5,r:.7,rx:1.6});put('ombro-e',{r:1.75,rx:-3});put('ombro-d',{r:-2.45,rx:2.5});
+      put('cotovelo-e',{rx:11.25});put('cotovelo-d',{rx:7.3});
+      put('mao-e',{ry:59});put('mao-d',{ry:-62});return k;
     }
+    // Corrida articular em 28 quadros: apoio do calcanhar, compressão, ponta, voo e balanço.
+    // A extensão vertical vem das duas cadeias do próprio rig, não de uma senoide de altura.
+    const phase=((frame%28)+28)%28,rad=Math.PI/180,C=x=>Math.cos(rad*x),S=x=>Math.sin(rad*x);
+    const hip=[23,19,15,10,5,0,-5,-10,-14,-17,-19,-19,-18,-16,-13,-8,0,10,21,30,38,42,43,42,39,36,32,27];
+    const knee=[-14,-18,-22,-25,-27,-28,-27,-25,-21,-18,-16,-18,-25,-39,-55,-69,-82,-91,-96,-96,-94,-90,-82,-69,-54,-37,-23,-15];
+    const sole=[5,1,0,0,0,0,-2,-5,-12,-22,-34,-48,-59,-65,-69,-72,-75,-74,-70,-62,-54,-48,-40,-27,-16,-6,-1,4];
+    let down=0;
+    put('quadril',{rx:8,ry:-5*c});
+    put('cabeca',{rx:7+1.8*Math.sin(2*theta),ry:-4*c,r:-1.2*s});
+    for(const [tag,side] of [['e',-1],['d',1]]){
+      const step=(phase+(side<0?14:0))%28,i=Math.floor(step),j=(i+1)%28;
+      const read=a=>lerp(a[i],a[j],step-i),a=read(hip),b=read(knee);
+      const ankle=clamp(read(sole)-a-b,-40,20),d=ankle+a+b;
+      const pass=side*Math.cos(theta+.42);
+      put('ombro-'+tag,{rx:-13-30*pass,r:-side*(4.2+1.8*pass)});
+      put('cotovelo-'+tag,{rx:74-15*pass,ry:-side*(14-6*pass)});
+      put('mao-'+tag,{rx:-12,ry:-side*58});
+      put('perna-'+tag,{rx:a});put('joelho-'+tag,{rx:b});put('pe-'+tag,{rx:ankle});
+      down=Math.max(down,48*C(-8)+36*C(a)-S(a)+30*C(a+b)+S(a+b)+14.4*C(d)+Math.max(8.8*S(d),-14.8*S(d)));
+    }
+    const u=phase%14,flight=Math.sin(Math.PI*clamp((u-9)/5,0,1));
+    put('',{y:129.65-down-6.9*flight,rx:-8,ry:4*c,r:1.5*s});
     return k;
   }
   function clips(M,base){
     const out=[];
     for(const [kind,t] of [['parado','Parado'],['corrida','Corrida']]){
-      const c=M.clip(kind,t);c.frames=28;c.fps=24;c.loop=true;
+      const c=M.clip(kind,t);c.frames=28;c.fps=kind==='corrida'?36:24;c.loop=true;
       for(let i=0;i<c.frames;i++)for(const [tag,key] of Object.entries(poses(M,base,i,kind)))M.putKey(c,tag,i,key[0]);
       out.push(c);
     }

@@ -6,6 +6,16 @@ function encenarTravessia(recipe){
   if(!view){status.textContent='Habilite WebGL/aceleração gráfica no navegador para jogar.';return;}
   const acoustic=PalcoSom.controls(document.querySelector('[data-palco]'),()=>{ambient=0;});
   const mats=new Map();
+  const actor=OficinaMalha.create(M.newProject(),'viajante-trav',OficinaMalha.modelo('pessoa'),M).parts.filter(p=>p.id!=='p1');
+  const adult=actor[0];let third=false,portrait=false,tourHeading=0,actorFrame=0,previousXZ=null;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function retrato(on){
+    portrait=on;
+    by('retrato-viajante').setAttribute('aria-pressed',String(on));
+    by('retrato-viajante').textContent=on?'Ver de costas':'Ver rosto';
+    document.body.dataset.retrato=String(on);
+    saved=null;
+  }
   let ambient=0,jogando=false,last=0,drag=null,intent=0,bob=0,paused=false,settled=false;
   let saved=null,notice='',noticeUntil=0;
   const snapshot=()=>sim.state();
@@ -43,16 +53,29 @@ function encenarTravessia(recipe){
       const u=Math.min(1,t.idade/sim.config.travessia.trilhos),rise=u*u;
       return make([122,-38-rise*49,832+u*1.5*305],Math.PI+.045,-.02-rise*.57,.88+rise*.76,162,[.045,.087,.119],[155,-65,789+u*466],[98,-63,984+u*466],[.40,.48,.55]);
     }
+    if(third&&t.zona==='plataforma'&&t.fase!=='corte'){
+      const a=Math.max(-.38,Math.min(.37,look));
+      if(portrait){
+        // Contracampo no mesmo espaço. Apenas a câmera e a orientação visual mudam.
+        const d=x>-8?-1:1;
+        return make([x+9*d,-148,z+1],.45*d,.050,5.98,99,[.055,.096,.128],
+           [x-36*d,-212,z+18],[x+48*d,-176,z+64],[.94,.64,.43]);
+      }
+      const chase=make([x+18+Math.sin(a)*24,-91+eye,z+Math.cos(a)*19],Math.PI+a-.155,.14,1.53,202,
+        [.051,.084,.11],[x+48,-184,z+52],[x-54,-125,z-38],[.77,.50,.29]);
+      chase.luz.contato=[x,z,1];return chase;
+    }
     if(t.zona==='vagao'){
-      return make([x+Math.sin(look)*38,-84+eye,z+Math.cos(look)*38],Math.PI+look,.05+Math.cos(tau)*.014,3.12,51,[.045,.069,.095],[120,-110,z+22],[142,-111,z-52],warm);
+      return make([x+Math.sin(look)*38,-127+eye,z+Math.cos(look)*38],Math.PI+look,.123+Math.cos(tau)*.014,2.94,52,[.045,.069,.095],[120,-110,z+22],[142,-111,z-52],warm);
     }
     if(t.zona==='forja'){
       return make([x+Math.sin(look)*41,-65+eye,z+Math.cos(look)*41],Math.PI+look,.19,2.30,49,[.047,.041,.077],[-104,-110,142],[3,-25,14],warm);
     }
-    return make([x+8+Math.sin(look)*91,-86+eye,z+Math.cos(look)*91],Math.PI+look+.21,.07,2.06,108,[.052,.086,.11],[3,-139,z+113],[133,-61,435],cool);
+    return make([x+8+Math.sin(look)*91,-145+eye,z+Math.cos(look)*91],Math.PI+look+.215,.057+Math.sin(tau*.67)*.006,1.89,113,[.052,.086,.11],[3,-139,z+113],[133,-61,435],cool);
   }
   function draw(t){
     bob+=t.deslocamento*.065;
+    if(portrait&&(t.zona!=='plataforma'||t.deslocamento>.005))retrato(false);
     const camera=choose(t.dir,t.xy,t),show= t.stage==='escrita'||t.zona==='forja'?world.forge:
       t.fase==='corte'?world.bore:
       t.zona==='vagao'?world.interior:
@@ -61,17 +84,49 @@ function encenarTravessia(recipe){
     mats.clear();
     for(const part of show){
       let {x,y,z}=part,basis=part.basis||M.identity;
-      if(part.id.startsWith('train-')||part.id.startsWith('doors-'))z+=train;
+      const isTrain=part.id.startsWith('train-')||part.id.startsWith('doors-');
+      if(isTrain){
+        if(train>533)continue;
+        z+=train;
+        const along=Math.max(0,461+train-620),angle=Math.atan(along?1/17+4.30*along/(88*88):0);
+        const offset=x-126,depth=part.z-461;
+        x=126+along/17+2.15*(along/88)**2+offset*Math.cos(angle)+depth*Math.sin(angle);
+        z+=depth*(Math.cos(angle)-1)-offset*Math.sin(angle);
+        if(angle){const c=Math.cos(angle),s=Math.sin(angle);basis=[[c,0,-s],[0,1,0],[s,0,c]];}
+      }
       if(part.id.startsWith('doors-'))z+=moveDoors*(part.z>450?29:-29);
       if(part.fire){x+=Math.sin(t.tempo*6.9+part.fire)*1.7;y+=Math.sin(t.tempo*(8+part.fire)+part.fire)*2.2;}
       if(part.ember){const at=(t.tempo*(.44+part.ember%3*.16)+part.ember*.161)%1;x+=Math.sin(part.ember*.9+at*2)*at*11;y-=at*53;z+=3*Math.sin(at*4+part.ember);if(at>.83)continue;}
       if(part.key==='pena'&&t.stage==='escrita'){x+=Math.min(17,t.idade*1.9);z+=Math.cos(t.idade*36)*1.7;y+=Math.sin(t.idade*24)*.7;}
       mats.set(part.id,{x,y,z,basis:part.r||part.rx||part.ry?M.world([part]).get(part.id).basis:basis});
     }
-    view.restore(camera);view.renderScene(show.filter(q=>mats.has(q.id)),mats,[],false);
+    const showActor=third&&t.zona==='plataforma'&&t.stage==='jogavel';
+    if(showActor){
+      const p=t.xy,action=t.deslocamento>.005;
+      if(action&&previousXZ){
+        const dx=p[0]-previousXZ[0],dz=p[1]-previousXZ[1];
+        if(Math.hypot(dx,dz)>.005){
+          const a=Math.atan2(dx,dz)*180/Math.PI,delta=(a-tourHeading+540)%360-180;
+          tourHeading=(tourHeading+Math.max(-22,Math.min(22,delta))+540)%360-180;
+        }
+      }
+      if(action)actorFrame=(actorFrame+t.deslocamento*.165)%28;
+      const pose=OficinaMalha.poses(M,adult.id,actorFrame,action?'corrida':'parado'),key=pose[adult.id][0];
+      key.x=p[0]-adult.x;key.z=p[1]-adult.z;key.y+=(action?-131.58:-130)-adult.y;key.ry+=portrait?0:tourHeading;
+      if(!action&&!reduce){
+        const head=pose[adult.id+'-cabeca'][0];
+        head.ry+=Math.sin(t.tempo*.95)*5.8;head.rx+=Math.cos(t.tempo*2.1)*1.65;
+        key.rx+=.49*Math.sin(t.tempo*2.1);
+      }
+      const u=t.tempo%4.17;
+      adult.expressao={piscar:reduce?0:Math.max(0,1-Math.abs(u-3.29)/.112)};
+      for(const [id,frame] of M.world(actor,pose))mats.set(id,frame);
+    }
+    previousXZ=[...t.xy];
+    view.restore(camera);view.renderScene([...show,...(showActor?actor:[])].filter(q=>mats.has(q.id)),mats,[],false);
     const {width:w,height:h}=over.getBoundingClientRect();
     if(w<3||h<3)return;
-    if(t.stage==='jogavel'&&t.fase!=='fim'){
+    if(t.stage==='jogavel'&&t.fase!=='fim'&&!portrait){
       const [x,z]=t.aim,pt=view.project({x,y:-23,z});
       if(!pt.behind&&Math.abs(pt.x-w/2)<w*.49&&pt.y>80&&pt.y<h-115){
         ctx.shadowColor='#211e1c';ctx.shadowBlur=12;
@@ -80,9 +135,10 @@ function encenarTravessia(recipe){
       }
     }
     // As letras diegéticas acompanham o ponto na parede, em vez de ficarem fixas na tela.
-    if(t.zona==='plataforma'&&t.stage==='jogavel'){
-      const pt=view.project({x:-39,y:-112,z:625}),s=Math.min(25,Math.max(10,19+((t.xy[1]-360)/60)));
-      if(!pt.behind){ctx.font='700 '+s+'px system-ui';ctx.textAlign='center';ctx.fillStyle='#b6d4caa9';ctx.fillText(sim.config.metrô.letreiro,pt.x,pt.y);}
+    if(!third&&t.zona==='plataforma'&&t.stage==='jogavel'&&t.fase==='plataforma'){
+      const pt=view.project({x:-42,y:-115,z:617}),edge=view.project({x:23,y:-115,z:617}),
+        s=Math.min(25,Math.max(7,Math.abs(edge.x-pt.x)*.146));
+      if(!pt.behind){ctx.font='700 '+s+'px system-ui';ctx.textAlign='center';ctx.fillStyle='#dbedda';ctx.fillText(sim.config.metrô.letreiro,pt.x,pt.y);}
     }
     const v=ctx.createRadialGradient(w*.51,h*.49,h*.15,w*.51,h*.47,Math.max(w,h)*.63);
     v.addColorStop(0,'#09101900');v.addColorStop(.7,'#080f1835');v.addColorStop(1,'#080e17ab');
@@ -102,6 +158,8 @@ function encenarTravessia(recipe){
     const room={plataforma:'01 / Plataforma',vagao:'02 / Vagão',forja:'03 / Forja'}[t.zona];
     document.body.dataset.fase=t.fase;document.body.dataset.tela=t.stage;document.body.dataset.controle=String(t.controle);
     by('etapa').textContent=room;
+    by('camera-viajante').hidden=t.zona!=='plataforma'||!jogando;
+    by('retrato-viajante').hidden=by('camera-viajante').hidden||!third;
     by('objetivo').textContent=t.cap;
     by('guia-jogo').hidden=!jogando||t.stage!=='jogavel';
     by('acao').hidden=!t.acao||!jogando;
@@ -136,6 +194,14 @@ function encenarTravessia(recipe){
   };
   by('acao').onclick=()=>{use();over.focus({preventScroll:true});};
   by('reset').onclick=()=>location.reload();
+  by('retrato-viajante').onclick=()=>{retrato(!portrait);over.focus({preventScroll:true});};
+  by('camera-viajante').onclick=()=>{
+    retrato(false);
+    third=!third;document.body.dataset.previaViajante=String(third);
+    by('camera-viajante').setAttribute('aria-pressed',String(third));
+    by('camera-viajante').textContent=third?'Voltar à primeira pessoa':'Ver personagem';
+    over.focus({preventScroll:true});saved=null;
+  };
   new ResizeObserver(()=>{view.resize();settled=false;}).observe(over);
   document.addEventListener('visibilitychange',()=>{
     paused=document.hidden;sim.pause(paused);if(paused){acoustic.stop();ambient=0;keys.clear();last=0;}
@@ -145,8 +211,8 @@ function encenarTravessia(recipe){
     const dt=last?Math.min(.05,(now-last)*.001):0;last=now;
     if(!jogando){if(!settled){draw(snapshot());settled=true;}return;}
     const face=snapshot().dir;
-    const u=Number(is('KeyD','ArrowRight'))-Number(is('KeyA','ArrowLeft')),v=Number(is('KeyW','ArrowUp'))-Number(is('KeyS','ArrowDown'));
-    const rot=intent+dt*(Number(is('KeyF'))-Number(is('KeyQ')))*1.56;intent=0;
+    const u=Number(is('KeyA','ArrowLeft'))-Number(is('KeyD','ArrowRight')),v=Number(is('KeyW','ArrowUp'))-Number(is('KeyS','ArrowDown'));
+    const rot=intent+dt*(Number(is('KeyQ'))-Number(is('KeyF')))*1.56;intent=0;
     const t=sim.tick(dt,u*Math.cos(face)+v*Math.sin(face),v*Math.cos(face)-u*Math.sin(face),rot);
     draw(t);ambientSound(t);important(t);
   }

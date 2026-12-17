@@ -2,7 +2,7 @@
 
 Você pode mexer na **mesma malha** que aparece em Animar e Cena. Não é um vídeo e não são blocos coloridos empilhados. O viajante do exemplo é um jovem adulto estilizado. A imagem de referência não está no projeto.
 
-1. Abra **Estudio-Direcao-IA-v1.6.html** no Chrome ou Edge e clique em **Oficina 3D**.
+1. Abra **Estudio-Direcao-IA-v1.7.html** no Chrome ou Edge e clique em **Oficina 3D**.
 2. Selecione **Viajante adulto**. Compare Frente, Costas, Retrato e Corrida. Arraste a prévia para girar.
 3. Mova **Folga do moletom** e solte o controle. Abra **Pintar**, escolha **Moletom**, selecione uma cor e clique em **Pintar região**. Para pintar só uma face, marque a opção e clique direto sobre a malha.
 4. Clique **Baixar projeto** para guardar uma cópia editável sem mexer na cena aberta. **Aplicar ao Estúdio** coloca o modelo no projeto. Se você reabrir a Oficina com o mesmo modelo, ela edita o mesmo ID em vez de criar outro.
@@ -10,7 +10,9 @@ Você pode mexer na **mesma malha** que aparece em Animar e Cena. Não é um ví
 
 | Frente e roupa | Costas | Corrida |
 |---|---|---|
-| [![Viajante de moletom, calça e tênis na oficina](telas/oficina-frente.png)](telas/oficina-frente.png) | [![Face traseira do mesmo moletom com o capuz abaixado](telas/oficina-costas.png)](telas/oficina-costas.png) | [![A mesma malha na pose de corrida](telas/oficina-corrida.png)](telas/oficina-corrida.png) |
+| [![Viajante de moletom, calça e tênis na oficina](telas/look-frente.png)](telas/look-frente.png) | [![Face traseira do mesmo moletom com o capuz abaixado](telas/look-costas.png)](telas/look-costas.png) | [![A mesma malha na pose de corrida](telas/look-corrida.png)](telas/look-corrida.png) |
+
+**Projetos antigos:** a 1.7 preserva o molde anterior quando o campo de versão do retrato não existe. Assim uma pincelada não muda de lugar. Para ver o novo rosto, abra o [novo exemplo](../exemplos/viajante-17.movimento.json) ou crie uma pessoa. [Comparação na mesma câmera](ACABAMENTO.md).
 
 ## Do desenho ao volume e aos efeitos
 
@@ -43,7 +45,9 @@ Os testes verificam a continuidade das mangas dos dois lados, poses com a mesma 
 
     node --test testes/oficina-3d.cjs
     node testes/oficina-3d-web.cjs
-    node testes/validar-glb.cjs exemplos/viajante-adulto.glb
+    node testes/validar-glb.cjs exemplos/viajante-17.glb
 
-[Registro do teste de navegador](../relatorios/oficina.json) · [Validação GLB adulto](../relatorios/oficina-glb-adulto.json) · [Validação GLB espírito](../relatorios/oficina-glb-espirito.json). Exemplo verificado no Chromium em software, não na máquina do usuário.
+[Registro do teste de navegador](../relatorios/oficina-look.json) · [Validação GLB adulto](../relatorios/look-glb.json) · [Validação GLB espírito](../relatorios/oficina-glb-espirito.json). Exemplo verificado no Chromium em software, não na máquina do usuário.
 
+
+**Versão 1.7:** [acabamento de pele, tecido e fios + mesmo Viajante no metrô](ACABAMENTO.md).

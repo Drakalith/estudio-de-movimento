@@ -81,3 +81,18 @@ test('GLB contém hierarquia de verdade, pesos e clipes, sem exportar caixas inv
  assert(doc.meshes[0].primitives[0].attributes.JOINTS_0>=0);assert.equal(doc.animations.length,2);
  assert.equal(doc.scenes[0].nodes.length,2);
 });
+test('o mesmo viajante responde ao piso, à perna que esbarra e se levanta sem mudar o modelo',()=>{
+ const {Equilibrio:E}=require('../api/motor.cjs'),p=project(),root=p.parts[0],h=D.signature(root),results={};
+ for(const type of ['limpo','esq','dir']){
+   const eq=E.create(p.parts,root),world={x:0,z:0,heading:0,terrain:[]};
+   assert(eq.jump(178));
+   for(let i=0;i<768;i++){
+     if(i===25&&type!=='limpo')world.terrain=[eq.stone(type,0,0,0)];
+     eq.advance(1/120,world);
+   }
+   results[type]=eq.state();
+ }
+ assert.equal(results.limpo.falls,0);
+ for(const t of ['esq','dir']){assert.equal(results[t].falls,1);assert.equal(results[t].recovered,1);assert(results[t].left&&results[t].right);}
+ assert.equal(D.signature(root),h);
+});

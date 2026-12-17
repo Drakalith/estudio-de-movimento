@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>Comece aqui · Estúdio de Movimento</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1260px;background:#0b151b;color:#ecf1e9;font:1.04rem/1.54 system-ui,sans-serif;padding:clamp(18px,4vw,68px)}
+header,footer{display:flex;gap:20px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+header{padding-bottom:14px;border-bottom:1px solid #456067}
+header b,small{font-size:.79rem;letter-spacing:.14em;text-transform:uppercase;color:#a3c6be}
+h1{font-size:clamp(2.5rem,6.6vw,5.2rem);line-height:1.02;letter-spacing:-.064em;margin:.48em 0 .25em}
+p{color:#c4d1d2;margin:.4rem 0 1.2rem}
+a{color:#efd090;text-underline-offset:.22em;text-decoration-thickness:1px}
+a:hover,a:focus-visible{color:white}a:focus-visible{outline:2px solid #efd090;outline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:15px;margin:32px 0}
+article{display:flex;flex-direction:column;overflow:hidden;border-radius:16px;background:#13252c;border:1px solid #304850}
+img{display:block;width:100%;aspect-ratio:1.6;object-fit:cover}
+article div{padding:22px;display:flex;flex-direction:column;align-items:start;flex-grow:1}
+h2{font-size:1.45rem;line-height:1.15;margin:.44em 0 .32em;letter-spacing:-.03em}
+.action{margin-top:auto;background:#c2e4ce;color:#142925;text-decoration:none;font-weight:720;border-radius:10px;padding:10px 15px}
+.action:hover,.action:focus-visible{background:#f9dda8;color:#152e2c}
+footer{border-top:1px solid #456067;padding-top:18px;font-size:.95rem}
+footer div{max-width:34rem}footer p{margin-bottom:.6rem}
+</style>
+</head>
+<body>
+<header><b>Estúdio de Movimento · 1.7</b><a href="docs/telas/look-antes-depois.png">Comparar o Viajante com a versão 1.6</a></header>
+<main>
+<h1>O Reflexo Entre Páginas</h1>
+<p>Extraia a pasta inteira antes de abrir. Use Chrome ou Edge com WebGL. Funciona sem internet.</p>
+<section class="grid">
+<article>
+<img src="docs/telas/look-rosto-metro.png" alt="Viajante de moletom verde na plataforma da linha 4">
+<div><small>01 · Metrô e forja</small><h2>O último vagão</h2>
+<p>Entre na estação e clique em <b>Ver personagem → Ver rosto</b>. Ande com WASD ou as setas. Aperte E perto do ponto dourado para avançar.</p>
+<a class="action" href="Reflexo-Entre-Paginas-v1.7.html">Entrar na estação →</a></div>
+</article>
+<article>
+<img src="docs/telas/look-masmorra.png" alt="Dois vigias sob a luz da tocha entre arcos de pedra">
+<div><small>02 · Cena independente</small><h2>A única tocha</h2>
+<p>Compare a queda sobre o degrau e no chão plano. Quando recuperar o controle, procure a tocha à direita, pegue com E e corra para a luz azul.</p>
+<a class="action" href="A-Unica-Tocha.html">Cair na masmorra →</a></div>
+</article>
+<article>
+<img src="docs/telas/look-retrato.png" alt="Detalhes do rosto e do cabelo no visor da oficina">
+<div><small>03 · Editor local</small><h2>Oficina 3D</h2>
+<p>Abra <b>Oficina 3D</b>. Compare Retrato e Corrida, gire a prévia ou repinte a roupa. Use <b>Baixar projeto</b> para guardar uma cópia editável.</p>
+<a class="action" href="Estudio-Direcao-IA-v1.7.html">Abrir o Estúdio →</a></div>
+</article>
+</section>
+</main>
+<footer>
+<div><small>Projetos para editar</small><p><a download href="exemplos/viajante-17.movimento.json">Viajante adulto</a> · <a download href="exemplos/espirito.movimento.json">Espírito de bruma</a></p><p>Use <b>Projeto → Abrir</b> e selecione o arquivo JSON.</p></div>
+<div><small>Modelos GLB</small><p><a download href="exemplos/viajante-17.glb">Viajante com esqueleto e clipes</a> · <a download href="exemplos/espirito.glb">Espírito</a></p><p>Os efeitos ao vivo ficam no Estúdio.</p></div>
+</footer>
+</body></html>

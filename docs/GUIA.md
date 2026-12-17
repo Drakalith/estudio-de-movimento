@@ -1,10 +1,12 @@
 # Estúdio de Movimento
 
-Um editor 3D local em português para dirigir um personagem sem redesenhá-lo a cada pedido. **Versão 1.4 experimental**: inclui as correções da 1.1, o equilíbrio da 1.2, o áudio da 1.3 e a [ponte entre personagens](PERSONAGENS.md).
+Um editor 3D local em português para dirigir um personagem sem redesenhá-lo a cada pedido. **Versão 1.7 experimental**: inclui as correções da 1.1, o equilíbrio da 1.2, o áudio da 1.3 e a [ponte entre personagens](PERSONAGENS.md).
+
+[Comece aqui](../COMECE-AQUI.html) · [Oficina 3D](OFICINA.md) · [Metrô e forja](TRAVESSIA.md) · [Masmorra](MASMORRA.md)
 
 ## Abrir em menos de um minuto
 
-1. Baixe o repositório (Code → Download ZIP), descompacte e abra **Estudio-Direcao-IA-v1.4.html** em um navegador com WebGL. Não precisa de servidor, conta, Python ou modelo para usar o editor.
+1. Baixe o repositório (Code → Download ZIP), descompacte e abra **Estudio-Direcao-IA-v1.7.html** em um navegador com WebGL. Não precisa de servidor, conta, Python ou modelo para usar o editor.
 2. Clique em **Direção IA** e veja o Nimbo na prévia. Examine as quatro vistas, rode os planos e aplique ao projeto. Comece em um projeto vazio. Se estiver usando outra versão, salve antes por **Projeto → Baixar projeto** e reabra o JSON pela seção Projeto.
 3. Na **Cena**, clique em **Jogar**. Ande com WASD ou as setas e pule com espaço. A opção de conferir como na Cena permite ver o ator sem a pose de caminhada. O teste usa uma cópia.
 4. No **Treinamento**, execute um ensaio. Alcançar o alvo não basta para salvar: ensaios instáveis são bloqueados. A aparência do personagem não é reconstruída por um modelo de linguagem.

@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),path=require('node:path'),fs=require('nod
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROME,headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
  const output=process.env.RESULTADOS||'teste-oficina';
- const editor=pathToFileURL(path.resolve(process.env.EDITOR||'Estudio-Direcao-IA-v1.6.html')).href;
+ const editor=pathToFileURL(path.resolve(process.env.EDITOR||'Estudio-Direcao-IA-v1.7.html')).href;
  fs.mkdirSync(output,{recursive:true});
  const errors=[],network=[];
  const watch=p=>{p.on('pageerror',e=>{errors.push(e.message);console.warn(e.stack);});p.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url());});};
@@ -21,6 +21,13 @@ const {chromium}=require('playwright'),path=require('node:path'),fs=require('nod
   for(const a of ['frente','costas','retrato','corrida']){
     await click('[data-of-view='+a+']');await p.waitForTimeout(a==='corrida'?450:120);await snap('modelo-'+a);
   }
+  // Abre o exemplo da edição anterior sem reatribuir faces, vértices ou cores.
+  const old=await b.newPage(opts);watch(old);await old.goto(editor);
+  await old.locator('#arquivo').setInputFiles(path.resolve('exemplos/viajante-adulto.movimento.json'));
+  await old.waitForFunction(()=>Direcao.contexto().jogador==='viajante-adulto');
+  await old.click('#oficina-abrir');
+  const legacy=await old.evaluate(()=>Oficina3D.estado());
+  assert.equal(legacy.amostra.retrato,undefined);assert.equal(legacy.malha.triangulos,9392);await old.close();
   await p.locator('#oficina-regiao').selectOption('tecido');
   await p.locator('#oficina-cor').fill('#4e795a');await click('#oficina-pintar');
   assert.equal((await state()).amostra.cores.tecido,'#4e795a');
@@ -48,7 +55,7 @@ const {chromium}=require('playwright'),path=require('node:path'),fs=require('nod
   await p.evaluate(()=>Oficina3D.prever([{op:'efeito',brilho:.85,raio:24,particulas:48}]));
   const profile=await state();assert.equal(profile.amostra.fx.particulas,48);
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  const report={browser:b.version(),personagem:initial.malha,espirito:profile.malha,corAplicada:'3a715a',reabriu:true,idEstavel:true,aplicouEmJogo:true,erros:errors,rede:network};
+  const report={browser:b.version(),legado:legacy.malha,personagem:initial.malha,espirito:profile.malha,corAplicada:'3a715a',reabriu:true,idEstavel:true,aplicouEmJogo:true,erros:errors,rede:network};
   fs.writeFileSync(path.join(output,'oficina.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
  }catch(e){await snap('oficina-falhou').catch(()=>{});throw e;}
  finally{await b.close();}

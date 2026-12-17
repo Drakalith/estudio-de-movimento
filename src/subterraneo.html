@@ -1,0 +1,8 @@
+<main>
+ <div class="viewport"><canvas id="tela" aria-hidden="true"></canvas><canvas id="forma" tabindex="0" aria-label="Masmorra em 3D"></canvas></div>
+ <header class="barra"><div><div class="serie">Estúdio de Movimento / prova de gameplay</div><h1>A única tocha</h1></div><div class="barra-right"><button id="reset">Recomeçar</button><!--SONS--></div></header>
+ <section class="placa" id="cartela"><div class="serie">O Reflexo Entre Páginas · recorte da masmorra</div><h2>A única<br>tocha.</h2><p>O chão cede. Espere o corpo achar apoio, pegue a tocha e procure a passagem.</p><label>Como é o piso?<select id="piso"><option value="degrau">Degrau sob um pé</option><option value="plano">Piso plano</option></select></label><button class="prim" id="inicio">Cair na masmorra →</button><p class="meta">Prova separada · sem gore · controles devolvidos pela física</p></section>
+ <div class="hud" id="guia-jogo" hidden><div class="linha-hud"><span class="tag" id="etapa">Masmorra</span><p id="objetivo"></p></div><p class="controles">W A S D ou setas: andar · E: pegar a tocha · arrastar: olhar</p><button class="acao" id="acao" hidden>E · Pegar a tocha</button></div>
+ <output class="estado" id="controle"></output><output id="estado"></output>
+ <div class="toque" aria-label="Controles de toque"><button data-move="KeyW">↑</button><button data-move="KeyA">←</button><button data-move="KeyS">↓</button><button data-move="KeyD">→</button></div>
+</main>

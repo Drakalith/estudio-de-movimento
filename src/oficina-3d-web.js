@@ -3,7 +3,7 @@
     let view=null,draft=F.modelo('pessoa'),shape=null,temp=null,built=null,viewName='frente',counter=0,
       framePose=0,undoCraft=[],stamp=null,track=null,frames=null,origin='',hasPaint=false,initial=null,done=false;
     const ray=()=>frames;
-    const colorNames={tecido:'Moletom',costura:'Costura',punho:'Punhos',bolso:'Bolso',capuz:'Capuz',cordao:'Cordões',calca:'Calça',barra:'Barra',sapato:'Tênis',sola:'Sola',cadarco:'Cadarços',pele:'Pele',labio:'Lábios',cabelo:'Cabelo',mecha:'Mechas',olho:'Olhos',iris:'Íris',pupila:'Pupila',brilho:'Reflexos',sobrancelha:'Sobrancelhas',vidro:'Cor do espírito',aura:'Partículas'};
+    const colorNames={'metal-ilhos':'Ilhós',tecido:'Moletom',costura:'Costura',punho:'Punhos',bolso:'Bolso',capuz:'Capuz',cordao:'Cordões',calca:'Calça',barra:'Barra',sapato:'Tênis',sola:'Sola',cadarco:'Cadarços',pele:'Pele',labio:'Lábios',cabelo:'Cabelo',mecha:'Mechas',anel:'Contorno das íris',narina:'Sombras do rosto',cilios:'Cílios',reflet:'Luz dos fios',fios:'Fios',barba:'Barba','labio-luz':'Lábio inferior',olho:'Olhos',iris:'Íris',pupila:'Pupila',brilho:'Reflexos',sobrancelha:'Sobrancelhas',vidro:'Cor do espírito',aura:'Partículas'};
     const tell=v=>{O('status').textContent=v;};
     function suppressEdit(){return training||exporting||drag||!$('jogo-no-editor').hidden;}
     function selectType(type){
@@ -49,21 +49,21 @@
     }
     function draw(t){
       if(!dialog.open||!view||!temp)return;
-      const ts=viewName==='corrida'?Math.floor(t/42):0;
+      const ts=viewName==='corrida'?Math.floor(t/28):0;
       if(stamp===viewName+':'+ts&&draft.tipo==='pessoa')return;
       stamp=viewName+':'+ts;
       framePose=ts;
       const pose=draft.tipo==='pessoa'?F.poses(M,temp.id,ts,viewName==='corrida'?'corrida':'parado'):{};
       frames=M.world(built.parts,pose,0);
-      const a={frente:[.12,.07,2.19],costas:[Math.PI-.19,.12,2.15],lado:[1.48,.14,2.16],retrato:[.34,.06,5.3],corrida:[.71,.16,2.1]}[viewName];
-      const r=frames.get(temp.id),y=draft.tipo==='pessoa'?(viewName==='retrato'?r.y-21:r.y+45):r.y+48;
-      const x=r.x,z=r.z,lampOne=[x-42,y-49,z+87],lampTwo=[x+76,y-22,z-61];
-      const lighting={haze:draft.tipo==='pessoa'?[.173,.207,.218]:[.038,.072,.104],glow:[1.00,.75,.56],lampOne,lampTwo};
+      const a={frente:[.12,.07,2.19],costas:[Math.PI-.19,.12,2.15],lado:[1.48,.14,2.16],retrato:[.39,.045,9.12],corrida:[.71,.16,2.1]}[viewName];
+      const r=frames.get(temp.id),y=draft.tipo==='pessoa'?(viewName==='retrato'?r.y-25:temp.y+45):r.y+48;
+      const x=r.x,z=r.z,lampOne=[x-48,y-39,z+68],lampTwo=[x+52,y-21,z-53];
+      const lighting={haze:draft.tipo==='pessoa'?[.084,.132,.156]:[.038,.072,.104],glow:[1.34,.84,.55],lampOne,lampTwo};
       view.restore({center:[x,y,z],yaw:a[0]+counter,pitch:a[1],zoom:draft.tipo==='pessoa'?a[2]:a[2]*1.34,perspectiva:0,luz:lighting});
       // A prévia usa o mesmo visor e a mesma superfície que a cena e o HTML exportado.
       const shadow={id:'sombra-estudio',parent:null,w:70,h:1,d:51,shape:'esfera',color:'#18292d'};
       if(viewName!=='retrato'&&draft.tipo==='pessoa'){
-        frames.set(shadow.id,{x,y:r.y+129,z,basis:M.identity});
+        frames.set(shadow.id,{x,y:temp.y+129.7*draft.parametros.altura,z,basis:M.identity});
         view.renderScene([...built.parts,shadow],frames,[],false);
       }else view.renderScene(built.parts,frames,[],false);
     }

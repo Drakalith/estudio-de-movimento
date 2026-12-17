@@ -4,19 +4,23 @@
 
 **Crie um personagem, filme uma cena e jogue com ele.**
 
-Versão 1.6 · Oficina 3D, recorte jogável e laboratório de física · Em português · Funciona no navegador
+Versão 1.7 · Oficina 3D, metrô jogável e laboratório de física · Em português · Funciona no navegador
 
-[Abrir o arquivo do editor](Estudio-Direcao-IA-v1.6.html) · [Baixar ZIP](https://github.com/Drakalith/estudio-de-movimento/archive/refs/heads/evolucao-fisica.zip) · [Guia técnico](docs/GUIA.md)
+[Comece aqui](COMECE-AQUI.html) · [Editor 1.7](Estudio-Direcao-IA-v1.7.html) · [Baixar ZIP](https://github.com/Drakalith/estudio-de-movimento/archive/refs/heads/evolucao-fisica.zip) · [Guia técnico](docs/GUIA.md)
 
 </div>
 
-[![Prévia do guardião Nimbo na Direção IA, com os três planos, a câmera e o botão para aplicar](docs/telas/direcao.png)](docs/telas/direcao.png)
+Extraia o ZIP inteiro e abra **[COMECE-AQUI.html](COMECE-AQUI.html)** no Chrome ou Edge com WebGL. Se o GitHub mostrar o código da página, use **Baixar ZIP** e abra o arquivo local. Não é preciso instalar um modelo de linguagem ou iniciar um servidor.
 
-Imagine que você está dirigindo um pequeno filme. O robô acima se chama **Nimbo**. Você escolhe como ele se mexe e de onde a câmera olha. Se gostar da cena, pode entrar nela e controlar o mesmo personagem.
+## O Viajante na estação
 
-**Preciso programar?** Não. Para experimentar, bastam um computador e um navegador com gráficos 3D ativados, como Chrome ou Edge. Não precisa conectar uma inteligência artificial.
+[![Viajante em primeiro plano na plataforma da linha 4, no próprio motor](docs/telas/look-rosto-metro.png)](docs/telas/look-rosto-metro.png)
 
-**Onde fica o que eu fiz?** Use **Projeto → Baixar projeto** para guardar uma cópia que pode editar depois. **Baixar filme HTML** cria uma sessão para assistir e **Baixar fase** cria outra para jogar.
+**Entrar na estação → Ver personagem → Ver rosto**. A câmera muda sem reiniciar o percurso. Ande de novo para seguir o Viajante. A malha é a mesma do molde padrão da Oficina, com cabelo em mechas, cílios, barba curta, tecido e cordões com movimento. A prévia da estação não usa automaticamente as suas edições locais.
+
+[Antes e depois, na mesma câmera](docs/ACABAMENTO.md) · [Projeto do Viajante revisado](exemplos/viajante-17.movimento.json) · [GLB articulado](exemplos/viajante-17.glb)
+
+**Para guardar seu trabalho:** use **Projeto → Baixar projeto**. O JSON permite continuar editando. **Baixar filme HTML** cria uma sessão para assistir; **Baixar fase** cria outra para jogar.
 
 ## Modele o viajante e um espírito
 
@@ -24,24 +28,32 @@ Aperte **Oficina 3D**. Compare **Frente**, **Costas**, **Retrato** e **Corrida**
 
 | Viajante adulto | Espírito de bruma |
 |---|---|
-| [![Moletom com mangas, bolso e capuz em pose de corrida](docs/telas/oficina-corrida.png)](docs/telas/oficina-corrida.png) | [![Espírito com rosto, cauda e pontos luminosos no espaço 3D](docs/telas/oficina-espirito.png)](docs/telas/oficina-espirito.png) |
-| [Projeto editável](exemplos/viajante-adulto.movimento.json) · [GLB com movimento](exemplos/viajante-adulto.glb) | [Projeto editável](exemplos/espirito.movimento.json) · [Perfil por anéis](docs/OFICINA.md#do-desenho-ao-volume-e-aos-efeitos) |
+| [![Moletom com mangas, bolso e capuz em pose de corrida](docs/telas/look-corrida.png)](docs/telas/look-corrida.png) | [![Espírito com rosto, cauda e pontos luminosos no espaço 3D](docs/telas/oficina-espirito.png)](docs/telas/oficina-espirito.png) |
+| [Projeto editável](exemplos/viajante-17.movimento.json) · [GLB com movimento](exemplos/viajante-17.glb) | [Projeto editável](exemplos/espirito.movimento.json) · [Perfil por anéis](docs/OFICINA.md#do-desenho-ao-volume-e-aos-efeitos) |
 
 O formato nativo mantém o molde, as cores e as juntas. A Oficina também transforma os contornos da **Lousa e nós** em uma superfície com espessura. [Faça o primeiro modelo passo a passo](docs/OFICINA.md).
 
 ## Jogue o prólogo por um instante: Último vagão
 
-[![A plataforma vazia do Estúdio com seus pilares amarelos e trilhos em perspectiva](docs/telas/reflexo-plataforma.png)](docs/telas/reflexo-plataforma.png)
+[![A plataforma vazia do Estúdio com a abóbada revestida e trilhos em perspectiva](docs/telas/look-plataforma.png)](docs/telas/look-plataforma.png)
 
-**Abra [Reflexo-Entre-Paginas.html](Reflexo-Entre-Paginas.html) → Entrar na estação.** Ande com **W A S D**. Use **E** para ler o que está escrito perto do túnel, entrar no trem e olhar pela janela. Espere a pena riscar o papel: o jogo devolve o controle dentro da forja.
+**Abra [Reflexo-Entre-Paginas-v1.7.html](Reflexo-Entre-Paginas-v1.7.html) → Entrar na estação.** Ande com **W A S D**. Use **E** para ler o que está escrito perto do túnel, entrar no trem e olhar pela janela. Espere a pena riscar o papel: o jogo devolve o controle dentro da forja.
 
-É um trecho em primeira pessoa, não o jogo todo. Plataforma, trem e forja foram montados em 3D; os sons são gerados no navegador e a arte ainda é provisória. Dentro do editor existe o botão **Último vagão**, que roda uma cópia separada da cena que você já estava editando.
+A plataforma alterna câmeras. O vagão e a forja continuam em primeira pessoa. É um trecho, não o jogo todo. Plataforma, trem e forja foram montados em 3D; os sons são gerados no navegador e a arte ainda é provisória. Dentro do editor existe o botão **Último vagão**, que roda uma cópia separada da cena que você já estava editando.
 
 [Mais capturas e como editar o tempo da transição](docs/TRAVESSIA.md) · [O que ainda falta trazer da Bancada](docs/PONTE-BANCADA.md)
 
-## Experimente em um minuto
+## A única tocha · cena independente
 
-1. No alto desta página, clique em **Baixar ZIP**. No Windows, clique com o botão direito no arquivo baixado e escolha **Extrair tudo**. Entre na pasta extraída e dê dois cliques em **Estudio-Direcao-IA-v1.6.html**. Se o GitHub mostrar um monte de texto quando você clica no HTML, volte e baixe o ZIP.
+[![Masmorra com a tocha na mão e dois vigias entre a câmera e a luz azul](docs/telas/look-masmorra.png)](docs/telas/look-masmorra.png)
+
+Abra **[A-Unica-Tocha.html](A-Unica-Tocha.html)**. Compare o impacto em um degrau com o piso plano. Pegue a tocha e tente alcançar a saída antes dos vigias. O controle só volta após o corpo recuperar o apoio. [Percurso, teste de contato e limites](docs/MASMORRA.md).
+
+## Experimente o editor em um minuto
+
+[![Prévia do guardião Nimbo na Direção IA com a câmera e três planos](docs/telas/direcao.png)](docs/telas/direcao.png)
+
+1. No alto desta página, clique em **Baixar ZIP**. No Windows, clique com o botão direito no arquivo baixado e escolha **Extrair tudo**. Entre na pasta extraída e dê dois cliques em **Estudio-Direcao-IA-v1.7.html**. Se o GitHub mostrar um monte de texto quando você clica no HTML, volte e baixe o ZIP.
 2. Em **Direção IA**, abra **Exemplo: Nimbo e o portão**. Aperte ▶ para assistir. A câmera gira ao redor do Nimbo, chega perto e depois mostra o robô de lado. Clique em **Aplicar ao projeto** para usar esse exemplo.
 3. Em **Cena → Jogar**, segure **D** ou **→**. Pegue a moeda amarela, pise no botão vermelho, passe pelo portão e chegue à saída. **Espaço** pula, **R** reinicia e **Esc** volta à cena.
 

@@ -10,7 +10,10 @@ function corpoOficina(o,m){
   // em vez de desenhar caixas separadas para antebraço e braço.
   const R=24,front=(p,a,j,i)=>{
     const [x,y,z]=p;
-    return [x,y,z+(.14*s(i*1.7)*c(a*2)+.34*s(i*1.31+a*1.62))*T];
+    const dress=o.retrato===2;
+    const tension=dress?Math.pow(Math.max(0,c(a)),2)*(.43*s(i*.92+a*6.5)+.26*s(a*10-i*.4)):0;
+    const drape=dress&&i>5?.61*s(a*3.0+i*.32):0;
+    return [x,y+drape,z+(.14*s(i*1.7)*c(a*2)+.34*s(i*1.31+a*1.62)+tension)*T];
   };
   const omit={3:new Set([4,5,6,7,16,17,18,19]),4:new Set([4,5,6,7,16,17,18,19])};
   const rows=[
@@ -18,6 +21,12 @@ function corpoOficina(o,m){
     [47,0,-.9,21.8*O,12.6*T],[55,0,-.8,21*O,13.2*T],[62,0,-.65,19.5*O,12.6*T],
     [73,0,-.1,19.7*O,12.3*T],[82,0,.5,20.3*O,12.9*T],[88,0,.6,19.5*O,13.1*T],
     [93,0,0,19.01*O,12.1*T],[95.4,0,0,18.7*O,11.6*T]];
+  if(o.retrato===2){
+    rows[0]=[29.7,0,-.22,7.0,6.6];rows[1]=[33.1,0,-.32,13.5*O,9.1*T];
+    rows[2]=[36.7,0,-.4,19.68*O,11.4*T];
+    rows[8]=[87.6,0,.55,20.25*O,13.55*T];rows[9]=[91.4,0,.21,20.10*O,13.33*T];
+    rows[10]=[95.7,0,.20,19.97*O,13.18*T];
+  }
   const top=loft(rows,R,['capuz','tecido','tecido','tecido','tecido','tecido','tecido','tecido','costura','punho'],{omit,fx:front,tag:neck});
   for(const [side,sign,start] of [['d',1,4],['e',-1,16]]){
     const end=start+4,first=[...top[2].slice(start,end+1),top[3][end],top[4][end],
@@ -25,15 +34,22 @@ function corpoOficina(o,m){
     const sleeveTag=p=>p[1]<53?['',w(p[1],38,53),'ombro-'+side]:
       p[1]<73?['ombro-'+side,w(p[1],58,71),'cotovelo-'+side]:
       ['cotovelo-'+side,w(p[1],87,95),'mao-'+side];
-    const sx=(d)=>sign*(d+(O-1)*17);
+    const sx=(d)=>sign*(d+(O-1)*17-(o.retrato===2?2.0:0));
     const path=[[48.2,sx(25.7),-.7,8.5*T,9.6*T,sign*-.47],
       [54.7,sx(26.3),-.65,8.15*T,9.15*T,sign*.15],[60,sx(26.4),-.7,8.4*T,8.7*T,sign*.24],
       [66,sx(27.2),0,8.5*T,8.5*T,sign*.16],[70,sx(28.5),.10,7.6*T,7.8*T,sign*.13],
       [77,sx(29.2),.2,6.9*T,7.1*T,sign*.21],[83,sx(29.7),.1,6.12*T,6.85*T,sign*.21],
       [86,sx(29.9),0,6.15*T,6.5*T,sign*.19],[89,sx(30),0,5.8*T,5.9*T,sign*.18],
       [92,sx(30),0,5.58*T,5.8*T,sign*.1]];
-    const rs=path.map((p,i)=>ring(p,first.length,sleeveTag,(q,a)=>[q[0]+.31*c(a*3+i*2),q[1],q[2]+.31*s(a*3+i*2)]));
-    // Match by cyclic rotation, then stitch; smoothing normals across the existing seam.
+    if(o.retrato===2){
+      path[0]=[43.42,sx(24.81),-.75,7.40*T,8.91*T,-sign*.63];
+      path[1]=[47.77,sx(25.22),-.6,8.05*T,9.04*T,-sign*.42];
+      path[2]=[56.4,sx(26.1),-.51,7.9*T,8.65*T,-sign*.12];
+      path.splice(3,0,[61.8,sx(26.75),-.55,7.6*T,8.48*T,sign*-.06],[64.1,sx(27),-.63,8.18*T,8.68*T,sign*.27]);
+      path.splice(-3,0,[84.45,sx(29.8),0,6.88*T,7.10*T,sign*-.15]);
+    }
+    const rs=path.map((p,i)=>ring(p,first.length,sleeveTag,(q,a)=>[q[0]+.31*c(a*3+i*2),q[1]+(o.retrato===2?.26*s(a*2+i):0),q[2]+.31*s(a*3+i*2)]));
+    // Alinha os contornos por rotação cíclica e costura sem duplicar os vértices.
     let best=null,score=Infinity;
     for(const dir of [1,-1])for(let off=0;off<first.length;off++){
       const ix=first.map((_,i)=>(i*dir+off+2*first.length)%first.length);
@@ -48,9 +64,21 @@ function corpoOficina(o,m){
       if(best.dir>0){face(a,b,e,'tecido');face(a,e,d,'tecido');}
       else {face(a,e,b,'tecido');face(a,d,e,'tecido');}
     }
-    for(let i=1;i<rs.length;i++)strip(rs[i-1],rs[i],i>=8?'punho':'tecido');
+    for(let i=1;i<rs.length;i++)strip(rs[i-1],rs[i],i>=rs.length-2?'punho':'tecido');
     close(rs.at(-1),'punho','mao-'+side,false);
     const handTag=()=>['mao-'+side];
+    if(o.retrato===2){
+      loft([[90,sx(30),.1,3.3,2.4],[94,sx(30.25),.17,3.43,2.38],[97.3,sx(30.38),.34,3.96,2.08],[100.45,sx(30.42),.75,3.71,1.91]],14,'pele',{tag:handTag});
+      for(let j=0;j<4;j++){
+        const d=(j-1.5)*1.75,x=30.4+d,len=[6.88,7.47,6.55,5.14][j];
+        tube([[sx(x),99.27,.8],[sx(x+.042*d),101.36,1.07],[sx(x-.15+.052*d),99.8+len*.61,2.65],
+          [sx(x-.43+.018*d),99.8+len,4.46+.27*j],[sx(x-.46+.014*d),99.96+len,4.93+.26*j]],
+          [1.06,.96,.9,.72,.46],'pele','mao-'+side,7);
+      }
+      tube([[sx(27.95),95.28,1.08],[sx(26.66),97.64,2.25],[sx(25.98),99.82,2.58],[sx(25.84),101.22,3.13]],
+        [1.47,1.12,.92,.49],'pele','mao-'+side,8);
+      continue;
+    }
     loft([[90,sx(30),0,4.1,3.4],[95,sx(30.6),.1,3.8,2.9],
       [99,sx(30.8),.9,3.95,2.6],[102,sx(30.6),1.3,3.6,2.22],[105,sx(30.2),1.9,2.87,1.88],
       [108,sx(29.7),2.8,1.75,1.2]],12,'pele',{tag:handTag});
@@ -59,6 +87,22 @@ function corpoOficina(o,m){
   }
   // O bolso é uma superfície costurada sobre o tronco. As bocas são costuras
   // de geometria; o arquivo preserva grupos independentes pinceláveis.
+  if(o.retrato===2){
+    // Fileiras curvas evitam que o painel frontal atravesse a malha quando o moletom está largo.
+    const where=(x,y)=>{
+      const i=rows.findIndex(r=>r[0]>=y),b=rows[i],a=rows[i-1],t=(y-a[0])/(b[0]-a[0]);
+      const mix=(k)=>a[k]+t*(b[k]-a[k]);
+      const X=x*O,Z=mix(2)+mix(4)*Math.sqrt(Math.max(.001,1-(X/mix(3))**2));
+      return [X,y,Z+1.22*T+.34*s((y-72)*pi/17)];
+    };
+    const bands=[[72.6,8.5],[74.2,8.9],[78.1,10.35],[82.6,13.38],[85.6,12.5],[86.54,12.1]];
+    const quads=bands.map(([y,l])=>Array.from({length:13},(_,i)=>v(where((i-6)/6*l,y),'')));
+    for(let j=1;j<quads.length;j++)for(let k=0;k<12;k++){
+      const a=quads[j-1],b=quads[j];face(a[k],a[k+1],b[k+1],'bolso');face(a[k],b[k+1],b[k],'bolso');
+    }
+    for(const e of [-1,1])tube(bands.slice(0,4).map(([y,x])=>where(e*x,y)),[.19,.38,.39,.21],'costura','',6);
+    for(const [y,x] of [bands.at(-1),bands[0]])tube(Array.from({length:13},(_,i)=>where((i-6)/6*x,y)),.16,'costura','',5);
+  }else{
   const poc=(x,y)=>[x*O,y,(13.3*T+.78)-.016*x*x+.72*s(pi*(y-72)/17)];
   const pocket=[[0,74],[-8.9,74],[-13.4,84],[-10.8,89],[0,89],[10.8,89],[13.4,84],[8.9,74]];
   const ids=pocket.map(([x,y])=>v(poc(x,y),''));
@@ -66,15 +110,28 @@ function corpoOficina(o,m){
   for(let i=0;i<ids.length;i++)face(center,ids[i],ids[(i+1)%ids.length],'bolso');
   for(const e of [-1,1])tube([[6.9*e,74],[8.9*e,76.2],[11.8*e,83.5]].map(([x,y])=>poc(x,y).map((n,i)=>i===2?n+.24:n)),.42,'costura','',6);
   tube([[-10.8,89],[0,90],[10.8,89]].map(([x,y])=>poc(x,y)),.4,'costura','',6);
+  }
   // Capuz abaixado: faixa arredondada que cobre as costas da gola, dobrada no meio.
   loft([[27,0,-4.7,5.5,4.5],[30.1,0,-6.4,10.8,7.1],[33.9,0,-8.4,13.7,8.3],
     [38.4,0,-10.7,13.5,7.2],[44,0,-11.3,10.2,5.7],[49.2,0,-12.1,4.7,3.8]],
     24,['capuz','capuz','capuz','costura','capuz'],{tag:p=>['pescoco',w(p[1],28,45),''],
       fx:(p,a)=>[p[0],p[1]+(1.3*c(a*2)-.9*c(a))*Math.max(0,-c(a)),p[2]]});
-  tube([[-8,29.5,2],[-7.2,32.9,5],[-4.2,35.6,8.8],[0,35.8,9.9],[4.2,35.6,8.8],[7.2,32.9,5],[8,29.5,2]],
+  if(o.retrato===2){
+    // Duas bordas da gola, com espessura e encaixe de ilhós.
+    loft([[26.9,0,-2.6,7.06,7.8],[27.4,0,-2.2,8.67,9.17],[29.15,0,-1.75,10.5,9.85],[31.75,0,-1.25,12.22,9.86],[34.0,0,-.85,12.75,10.21],[35.8,0,-.8,12.42,10.51]],
+       32,['costura','capuz','capuz','tecido','capuz'],{closed:false,tag:neck,fx:(p,a,j,i)=>{
+         const fd=Math.max(0,c(a)),d=(5.12-i*.55)*fd**2+.34*s(a*3.0+i*.95);
+         return [p[0],p[1]+d,p[2]+fd*.55];
+       }});
+    for(const e of [-1,1]){
+      const path=[[e*10.5,28.3,-1],[e*10.67,29.4,2.2],[e*8.8,31.42,6.21*T],[e*5.24,33.13,9.09*T],[e*1.2,34.51,10.31*T],[-e*1.62,35.36,10.84*T]];
+      tube(path,[.70,1.12,1.11,.92,.83,.24],'capuz','pescoco',8);
+      egg(e*4.2,34.58,10.81*T,.84,1.75,.45,'metal-ilhos','pescoco',0,10,5);
+    }
+  }else tube([[-8,29.5,2],[-7.2,32.9,5],[-4.2,35.6,8.8],[0,35.8,9.9],[4.2,35.6,8.8],[7.2,32.9,5],[8,29.5,2]],
     [.53,.68,.8,.8,.8,.68,.53],'costura','pescoco',8);
   for(const [e,d] of [[-1,3],[1,0]]){
-    const path=[[e*4.2,35.5,9.4],[e*4.2,41,12.3*T],[e*4.9,48,13.6*T],[e*4.8,55+d,13.8*T]];
+    const path=[[e*4.2,35.5,o.retrato===2?11.13*T:9.4],[e*4.2,41,12.3*T],[e*4.9,48,13.6*T],[e*4.8,55+d,13.8*T]];
     const first=vertices.length;
     tube(path,[.44,.38,.35,.34],'cordao','',8);
     const tip=[e*4.75,57+d,13.81*T];tube([path.at(-1),tip],.49,'punho','',8);
@@ -108,6 +165,27 @@ function corpoOficina(o,m){
     for(let i=1;i<rs.length;i++)strip(rs[i-1],rs[i],i>=9?'barra':'calca');
     close(rs.at(-1),'barra','pe-'+tag,false);
     const x=e*10.2,foot=()=>['pe-'+tag];
+    if(o.retrato===2){
+      // Empeine, vira, sola gasta e cadarços fora do cabedal. O calcanhar é mais estreito que a ponta.
+      loft([[158.3,x,-1.67,5.91,6.26],[159.97,x,-1.59,6.13,6.9],[161.5,x,-.58,6.24,7.9],
+          [164.38,x,2.78,6.45,11.16],[166.1,x,3.32,6.79,12.34],[168.66,x,3.40,6.89,12.72],
+          [169.07,x,3.37,7.19,12.85],[171.46,x,3.23,7.12,12.85],[172.4,x,3.30,7.08,12.38]],22,
+        ['barra','sapato','sapato','sapato','sapato','cadarco','sola','barra'],
+        {tag:foot,fx:(q,a,j,i)=>{
+          const lift=i>3?.92*Math.max(0,c(a))**6:.09;
+          const z=q[2],d=i>2?.44:0;
+          return [q[0]+s(a)*d*c(a)+e*Math.max(0,z)*.063,q[1]-lift,z];
+        }});
+      for(let j=0;j<4;j++){
+        const z=5.37+j*1.90,y=159.63+j*1.10,v=x+e*z*.062;
+        tube([[v-3.9,y+1.79,z-.52],[v-.27,y+.16,z+.08],[v+3.87,y+2.04,z+.65]],
+          [.23,.32,.22],'cadarco','pe-'+tag,6);
+      }
+      for(const side of [-1,1])tube([[x+side*5.9,162,-5],[x+side*6.50,164,.5],
+        [x+side*6.82+e*.33,165.4,5.2],[x+side*5.63+e*.76,166.2,10.22]],
+        [.24,.37,.37,.18],'cadarco','pe-'+tag,6);
+      continue;
+    }
     loft([[159,x,-.8,5.5,6.3],[161,x,1.6,6.45,8.8],[164,x,2.8,6.95,11.1],[166.7,x,3.0,7.06,12.1],
       [169.5,x,3.3,7.38,12.25],[171,x,3.3,7.25,12.05],[172.4,x,3.3,7.06,11.85]],20,
     ['sapato','sapato','sapato','sapato','sola','sola'],{tag:foot,fx:(p,a)=>[p[0]+s(a)*.35*c(a),p[1],p[2]]});
@@ -117,7 +195,12 @@ function corpoOficina(o,m){
     }
     tube([[x-e*5.3,165,5],[x-e*6.4,164.2,1],[x-e*6.3,163.7,-4]],.38,'cadarco','pe-'+tag,7);
   }
-  loft([[21.7,0,-.1,4.7,4.2],[25,0,0,5.65,5.1],[31,0,.4,6.1,5.9],[36,0,0,6.0,5.8]],16,'pele',{tag:()=>['pescoco']});
+  if(o.retrato===2){
+    loft([[18.2,0,-2.31,4.08,4.05],[21.94,0,-1.73,4.61,4.64],[24.2,0,-1.23,4.72,4.91],
+      [26,0,-1.02,4.92,5.12],[30.8,0,-.34,5.44,5.53],[35.1,0,0,6.22,6.28]],26,'pele',{tag:()=>['pescoco']});
+  }else loft([[21.7,0,-.1,4.7,4.2],[25,0,0,5.65,5.1],[31,0,.4,6.1,5.9],[36,0,0,6.0,5.8]],16,'pele',{tag:()=>['pescoco']});
+  if(o.retrato===2){retratoOficina(o,m);return;}
+  // Molde 1.6 conserva a sequência de faces e vértices dos projetos já pintados.
   const h=(x,y,z)=>[x*H,15+(y-15)*H,z*H];
   const headTag=()=>['cabeca'];
   const faceRows=[[2.2,0,-.8,2.7,2.4],[4.1,0,-1.8,6.7,6.3],[6.5,0,-1.95,9.9,8.1],

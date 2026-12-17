@@ -5,18 +5,27 @@ const CorpoDiretor=(()=>{
   const axes=['rx','ry','r'],channels=['x','y','z',...axes];
   const limits={
     braco:[27,0,9],perna:[28,0,4],pe:[15,0,3],
-    asa:[16,22,9],fixo:[0,0,0]
+    asa:[16,22,9],joelho:[125,0,0],cotovelo:[110,0,15],cabeca:[22,46,12],fixo:[0,0,0]
   };
   function bind(parts,clips,d){
-    if(!d)return;
-    for(const rig of d.rigs){
+    for(const base of parts.filter(p=>p.malhaNativa?.tipo==='pessoa')){
+      base.papelRig='raiz';
+      for(const [tag] of OficinaMalha.bones.slice(1)){
+        const p=parts.find(p=>p.id===OficinaMalha.idFor(base.id,tag));
+        if(!p)continue;
+        const raw=tag.replace(/-(e|d)$/,'');
+        const role={ombro:'braco',perna:'perna',pe:'pe',joelho:'joelho',cotovelo:'cotovelo',cabeca:'cabeca'}[raw];
+        p.papelRig=role??'fixo';
+      }
+    }
+    for(const rig of d?.rigs??[]){
       if(!['guardiao','vaga-lume','farol','viajante'].includes(rig.modelo))continue;
       const family=Movimento.descendants(parts,rig.id);
       for(const q of parts){
         if(!family.has(q.id))continue;
         const role=Object.keys(rig.bones).find(k=>rig.bones[k]===q.id);
         const name=role?.replace(/-(d|e)$/,'');
-        q.papelRig=q.id===rig.id?'raiz':Object.hasOwn(limits,name)?name:'fixo';
+        q.papelRig=q.id===rig.id?'raiz':['braco','perna','pe','asa'].includes(name)?name:'fixo';
       }
     }
     for(const c of clips){

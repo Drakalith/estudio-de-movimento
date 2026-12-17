@@ -1,0 +1,207 @@
+{
+  "navegador": "131.0.6778.204",
+  "cameras": [
+    "primeira pessoa",
+    "terceira pessoa",
+    "retrato"
+  ],
+  "retornoAoAndar": true,
+  "events": [
+    {
+      "tipo": "letreiro",
+      "tempo": 4.8334,
+      "fase": "plataforma",
+      "zona": "plataforma",
+      "texto": "Você já disse isso antes."
+    },
+    {
+      "tipo": "porta",
+      "tempo": 7.5667,
+      "fase": "embarcar",
+      "zona": "plataforma",
+      "som": "porta"
+    },
+    {
+      "tipo": "embarque",
+      "tempo": 7.9167,
+      "fase": "embarcar",
+      "zona": "plataforma"
+    },
+    {
+      "tipo": "entrada",
+      "tempo": 7.9167,
+      "fase": "vagao",
+      "zona": "vagao"
+    },
+    {
+      "tipo": "controle",
+      "tempo": 7.9167,
+      "fase": "vagao",
+      "zona": "vagao",
+      "ativo": true
+    },
+    {
+      "tipo": "controle",
+      "tempo": 9.3167,
+      "fase": "corte",
+      "zona": "vagao",
+      "ativo": false
+    },
+    {
+      "tipo": "viagem",
+      "tempo": 9.3167,
+      "fase": "corte",
+      "zona": "vagao",
+      "som": "trem",
+      "duracao": 3.15
+    },
+    {
+      "tipo": "silencio",
+      "tempo": 12.5157,
+      "fase": "corte",
+      "zona": "vagao"
+    },
+    {
+      "tipo": "escrita",
+      "tempo": 13.7323,
+      "fase": "corte",
+      "zona": "vagao",
+      "som": "pena"
+    },
+    {
+      "tipo": "entrada",
+      "tempo": 16.6154,
+      "fase": "forja",
+      "zona": "forja"
+    },
+    {
+      "tipo": "controle",
+      "tempo": 16.6154,
+      "fase": "forja",
+      "zona": "forja",
+      "ativo": true
+    },
+    {
+      "tipo": "fogueira",
+      "tempo": 16.6154,
+      "fase": "forja",
+      "zona": "forja",
+      "som": "fogo"
+    },
+    {
+      "tipo": "diario",
+      "tempo": 18.7321,
+      "fase": "fim",
+      "zona": "forja"
+    }
+  ],
+  "som": [
+    {
+      "tipo": "vento",
+      "em": 0.029,
+      "duracao": 10,
+      "canal": "ambiente",
+      "material": "pedra",
+      "volume": 0.23,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "vento",
+      "em": 9.9991,
+      "duracao": 10,
+      "canal": "ambiente",
+      "material": "pedra",
+      "volume": 0.23,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "vento",
+      "em": 19.8385,
+      "duracao": 10,
+      "canal": "ambiente",
+      "material": "pedra",
+      "volume": 0.23,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "trem",
+      "em": 22.9587,
+      "duracao": 2.7,
+      "canal": "ambiente",
+      "material": "pedra",
+      "volume": 0.64,
+      "pan": 0.3799999952316284,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "vento",
+      "em": 29.8434,
+      "duracao": 10,
+      "canal": "ambiente",
+      "material": "pedra",
+      "volume": 0.23,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "porta",
+      "em": 31.0886,
+      "duracao": 0.76,
+      "canal": "efeitos",
+      "material": "pedra",
+      "volume": 0.85,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "trem",
+      "em": 36.2493,
+      "duracao": 3.15,
+      "canal": "ambiente",
+      "material": "pedra",
+      "volume": 0.89,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "pena",
+      "em": 41.7088,
+      "duracao": 1.64,
+      "canal": "efeitos",
+      "material": "pedra",
+      "volume": 0.82,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "fogo",
+      "em": 51.8211,
+      "duracao": 10,
+      "canal": "ambiente",
+      "material": "pedra",
+      "volume": 0.57,
+      "pan": 0,
+      "origem": "sintese"
+    },
+    {
+      "tipo": "pena",
+      "em": 60.8711,
+      "duracao": 1.58,
+      "canal": "efeitos",
+      "material": "pedra",
+      "volume": 0.41,
+      "pan": 0,
+      "origem": "sintese"
+    }
+  ],
+  "gap": 2.3095,
+  "andouNaForja": [
+    -44.8756000000002,
+    11.562199999999429
+  ],
+  "erro": [],
+  "rede": []
+}

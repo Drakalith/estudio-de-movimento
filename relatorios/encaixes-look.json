@@ -1,0 +1,15 @@
+{
+  "modelo": "Nimbo",
+  "pecas": 31,
+  "pixels": [
+    420,
+    420
+  ],
+  "hashes": [
+    "393b28f7f664515ac21d0070e2f3d11461c41e3b8a71fe1c9587f7308c425e22",
+    "393b28f7f664515ac21d0070e2f3d11461c41e3b8a71fe1c9587f7308c425e22",
+    "393b28f7f664515ac21d0070e2f3d11461c41e3b8a71fe1c9587f7308c425e22"
+  ],
+  "maiorErroPivos": 3.019806626980426e-14,
+  "treino": "Ensaio de movimento. Só pode salvar depois que alcançar o objetivo sem perder a estabilidade."
+}

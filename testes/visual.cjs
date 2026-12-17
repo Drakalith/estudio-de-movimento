@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto');
 const {pathToFileURL}=require('node:url'),{chromium}=require('playwright'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),dir=path.resolve(process.env.RESULTADOS||'saidas-de-teste');
-const file=path.join(root,process.env.EDITOR||'Estudio-Direcao-IA-v1.4.html');
+const file=path.join(root,process.env.EDITOR||'Estudio-Direcao-IA-v1.7.html');
 
 async function run(){
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'ensaio-nimbo-'));

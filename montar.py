@@ -46,7 +46,7 @@ swap("const key=poseAt(clip?.tracks?.[p.id],time),k=p===actor?{...key,x:0,y:0,z:
 swap("if(time===track[0].f)return track[0];","if(time===track[0].f)return {...track[0]};")
 swap("    return track[track.length-1];","    return {...track[track.length-1]};")
 # O jogo e a Cena compartilham o código do visor, geometria, hierarquia e amostragem.
-body=text('src/fio-oficina.js')+'\n'+text('src/oficina-3d.js')+'\n'+text('src/corpo-oficina.js')+'\n'+text('src/avatar.js')+'\n'+text('src/som.js')+'\n'+text('src/corpo.js')+'\n'+text('src/equilibrio.js')
+body=text('src/fio-oficina.js')+'\n'+text('src/oficina-3d.js')+'\n'+text('src/retrato.js')+'\n'+text('src/corpo-oficina.js')+'\n'+text('src/avatar.js')+'\n'+text('src/som.js')+'\n'+text('src/corpo.js')+'\n'+text('src/equilibrio.js')
 swap('const Movimento = (() => {',body+'\nconst Movimento = (() => {')
 # Dados nativos da oficina entram no mesmo projeto e não geram HTML/JS.
 swap("...(Object.keys(physical).length?{physical}:{}),...(texture?", """...(p.ossoNativo===true?{ossoNativo:true}:{}),...(p.malhaNativa?{malhaNativa:OficinaMalha.spec(p.malhaNativa)}:{}),
@@ -175,6 +175,6 @@ swap('  <script id="modelagem">',optional('painel.html').replace('<!--SOM_CSS-->
 swap("  <script>'use strict';\n\n(() => {\n  const M=Movimento, A=ArenaFisica;",'<script id="diretor-core">\n'+core+'\n</script>\n<script id="cinema">\n'+optional("cinema.js")+'\n</script>\n'+"  <script>'use strict';\n\n(() => {\n  const M=Movimento, A=ArenaFisica;")
 swap('  checkpoint=snapshot();historyButtons();\n\n  function tick(time) {','  checkpoint=snapshot();historyButtons();\n'+optional("painel.js")+'\n'+optional('travessia-editor.js')+'\n'+text('src/oficina-3d-web.js')+'\n  function tick(time) {')
 swap('<script id="cinema">','<script id="travessia-core">\n'+trav_core+trav_fn+'</script>\n<script id="cinema">')
-(ROOT/'Estudio-Direcao-IA-v1.6.html').write_text(s,encoding="utf-8")
+(ROOT/'Estudio-Direcao-IA-v1.7.html').write_text(s,encoding="utf-8")
 print('Estúdio montado:',len(s.encode('utf8')),'bytes')
 
