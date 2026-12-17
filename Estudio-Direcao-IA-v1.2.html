@@ -1221,6 +1221,212 @@ const CorpoDiretor=(()=>{
 })();
 
 
+'use strict';
+// Dinâmica reduzida de equilíbrio. Coordenadas do Estúdio: Y aponta para baixo;
+// a altura da simulação é positiva para cima. Uma unidade = 1 cm. Sem dependências.
+const Equilibrio=(()=>{
+  const STEP=1/120,DEG=180/Math.PI,clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
+  const RAD=Math.PI/180;
+  const modeNames={apoio:'Em pé',ar:'No ar',corrigindo:'Compensando',queda:'Perdendo apoio',chao:'Caído',erguendo:'Levantando'};
+  function profile(parts,actor){
+    const M=Movimento,ids=M.descendants(parts,actor.id),family=parts.filter(q=>ids.has(q.id));
+    const feet=family.filter(p=>p.papelRig==='pe');
+    if(feet.length!==2||actor.papelRig!=='raiz')return null;
+    const pose=M.world(family),root=pose.get(actor.id);
+    const local=(p,x,y,z)=>{const b=M.point(pose.get(p.id),x,y,z);return M.localVector(root.basis,[b.x-root.x,b.y-root.y,b.z-root.z]);};
+    const soles=feet.map(q=>{
+      const sole=family.find(s=>s.parent===q.id&&s.id.endsWith('-sola-'+q.id.slice(-1)))??q;
+      const [x,y,z]=local(sole,0,sole.h,0);
+      return {id:q.id,x,y,z,radius:Math.min(sole.w*.39,12)};
+    }).sort((a,b)=>a.x-b.x);
+    if(soles[0].x>=0||soles[1].x<=0||soles[1].x-soles[0].x<8)return null;
+    const D=Math.max(...soles.map(q=>q.y));
+    if(D<20||D>450)return null;
+    const hull=[];
+    let mass=0,momentY=0,momentX=0;
+    for(const q of family){
+      if(q.collider===false)continue;
+      const m=M.massOf(q),centroid=local(q,0,q.h*.5,0);
+      mass+=m;momentY+=m*centroid[1];momentX+=m*centroid[0];
+      if(soles.some(s=>s.id===q.id||s.id===q.parent))continue;
+      for(const x of [-q.w/2,q.w/2])for(const y of [0,q.h])hull.push(local(q,x,y,0));
+    }
+    return {D,soles,hull,cg:mass?momentY/mass:D*.33,cx:mass?momentX/mass:0};
+  }
+  function create(parts,actor,opts={}){
+    const body=profile(parts,actor);if(!body)return null;
+    const {D,soles,hull}=body,events=[],g=clamp(opts.gravity??290,10,1000);
+    const reach=clamp(D*.078,4,10),standHeight=Math.max(20,D-body.cg);
+    const emit=(kind,detail={})=>{
+      const event={tipo:kind,t:Number(s.t.toFixed(4)),...detail};
+      if(events.length>=100)events.shift();events.push(event);opts.onEvent?.(event);
+    };
+    let carry=0,s;
+    function reset(lift=0){
+      carry=0;events.length=0;
+      s={phase:lift>.01?'ar':'apoio',t:0,u:0,idle:0,y:D+Math.max(0,lift),vy:0,a:0,w:0,drift:0,
+        hit:0,impact:0,supported:!lift,left:!lift,right:!lift,lh:0,rh:0,error:0,margin:0,offset:0,
+        lean:0,settle:0,push:0,roll:0,recovery:0,stumble:0,falls:0,recovered:0,lastMaterial:'pedra',contact:'nenhum'};
+    }
+    reset(opts.lift);
+    function change(phase){
+      if(s.phase===phase)return;
+      s.phase=phase;s.u=0;emit(phase,{inclinacao:+(s.a*DEG).toFixed(2)});
+    }
+    function jump(velocity=178){
+      if(!s.supported||!['apoio','corrigindo'].includes(s.phase)||Math.abs(s.a)>.14)return false;
+      s.vy=clamp(velocity,10,315);s.supported=s.left=s.right=false;
+      s.contact='nenhum';s.impact=0;s.hit=0;s.stumble=0;
+      change('ar');emit('salto',{velocidade:s.vy});return true;
+    }
+    function nudge(omega){
+      if(!Number.isFinite(omega))return;
+      s.w+=clamp(omega,-3.5,3.5);emit('impulso',{velocidadeAngular:s.w});
+      if(s.supported&&Math.abs(s.w)>1.6)change('queda');
+    }
+    function ground(x,z,terrain,cap){
+      let top=0,material='pedra',id='solo';
+      for(const o of terrain){
+        if(o.kind==='moeda'||o.kind==='botao'||o.kind==='sensor'||o.open||o.h>cap+.02)continue;
+        if(Math.abs(x-o.x)<=o.w/2&&Math.abs(z-(o.z??0))<=o.d/2&&o.h>=top){
+          top=o.h;material=o.material||'madeira';id=o.id;
+        }
+      }
+      return {h:top,material,id};
+    }
+    function integrate(world){
+      const dt=STEP;s.t+=dt;s.u+=dt;s.hit=Math.max(0,s.hit-dt*3.2);
+      const angle=world.heading*RAD,c=Math.cos(angle),r=Math.sin(angle);
+      const local=(x,z)=>[world.x+x*c+z*r,world.z-x*r+z*c];
+      const at=(x,z,max)=>{const p=local(x,z);return ground(p[0],p[1],world.terrain,max);};
+      const oldA=s.a,oldY=s.y,was=s.supported;
+      const falling=s.phase==='queda',down=s.phase==='chao',getting=s.phase==='erguendo';
+      // O clipe é uma intenção. O torque muda com a margem de apoio e a velocidade.
+      if(falling){
+        const dir=Math.sign(s.a||s.w||s.error||1);
+        const torque=dir*g/standHeight*(Math.sin(Math.abs(s.a))+.38)-s.w*.66;
+        s.w+=torque*dt;
+      }else if(down){
+        s.w*=Math.exp(-dt*15);
+      }else if(getting){
+        // Motor PD, amortecido, dirigido à postura neutra. Sem clipe de levantar.
+        s.w+=clamp(-24*s.a-9.5*s.w,-15,15)*dt;
+      }else if(was){
+        const target=clamp((s.lh-s.rh)/(soles[1].x-soles[0].x),-.12,.12);
+        const destabilize=clamp(s.error/standHeight,-1,1)*g/standHeight;
+        s.w+=(-52*(s.a-target)-11*s.w+destabilize)*dt;
+      }else s.w*=Math.exp(-dt*.8);
+      s.a+=s.w*dt;
+      const stop=1.49;
+      if(Math.abs(s.a)>stop){
+        s.a=Math.sign(s.a)*stop;
+        // A restrição lateral do tronco dissipa a energia, em vez de atravessar o chão.
+        s.w=-s.w*.06;
+      }
+      const sin=Math.sin(s.a),cos=Math.cos(s.a);
+      const shift=D*sin*.80;
+      const landingCap=Math.max(reach,oldY-D*Math.cos(oldA)+reach+Math.abs(s.vy)*dt);
+      const pads=soles.map(q=>{
+        const x=q.x*cos-q.y*sin+shift;
+        const h=at(x,q.z,Math.max(landingCap,s.phase==='ar'?0:Math.max(s.lh,s.rh)+reach));
+        return {...h,x,y:q.y*cos+q.x*sin,radius:q.radius};
+      });
+      s.lh=pads[0].h;s.rh=pads[1].h;
+      let floor=Math.max(...pads.map(p=>p.y+p.h));
+      let bodyContact=false;
+      if(Math.abs(s.a)>.27){
+        for(const [x,y,z] of hull){
+          const sample=at(x*cos-y*sin+shift,z,oldY+reach);
+          const limit=x*sin+y*cos+sample.h;
+          if(limit>floor){bodyContact=true;floor=limit;}
+        }
+      }
+      s.vy-=g*dt;s.y+=s.vy*dt;
+      const descending=s.vy<=0,impact=Math.max(0,-s.vy);
+      // Só aterrissa descendo: nada "gruda" os pés ao teto de uma plataforma na subida.
+      s.supported=descending&&s.y<=floor+(was?1.35:.001);
+      if(s.supported){
+        s.y=floor;s.vy=0;
+      }else if((falling||down||getting)&&s.y<floor){s.y=floor;s.vy=0;s.supported=true;}
+      const reachLoaded=bodyContact?1:reach;
+      s.left=s.supported&&s.y-pads[0].h-pads[0].y<=reachLoaded;
+      s.right=s.supported&&s.y-pads[1].h-pads[1].y<=reachLoaded;
+      const active=pads.filter((p,i)=>i?s.right:s.left);
+      const center=shift+body.cx*cos-body.cg*sin;
+      const lower=active.length?Math.min(...active.map(p=>p.x-p.radius)):center;
+      const upper=active.length?Math.max(...active.map(p=>p.x+p.radius)):center;
+      s.error=center-clamp(center,lower,upper);s.margin=Math.min(center-lower,upper-center);
+      s.contact=s.left&&s.right?'ambos':s.left?'esquerdo':s.right?'direito':s.supported?'corpo':'nenhum';
+      if(!s.supported&&!falling&&!down&&!getting&&s.phase!=='ar')change('ar');
+      if(s.supported&&!was&&!falling&&!down&&!getting){
+        const h=active[0]??pads[0];s.lastMaterial=h.material;
+        s.impact=impact;s.hit=clamp(impact/165,0,1);
+        // Impulso angular ≈ braço de alavanca × Δv / raio de giração².
+        const lever=active.length===1?center-h.x:0;
+        const asym=clamp((Math.abs(s.lh-s.rh)-reach)/(reach*1.8),0,1);
+        const impulse=lever*impact/(D*D*.095+lever*lever)*1.6*asym;
+        s.w+=impulse;
+        emit('pouso',{apoio:s.contact,impacto:+impact.toFixed(2),material:s.lastMaterial,torque:+impulse.toFixed(3),erro:+s.error.toFixed(3)});
+        if(Math.abs(s.w)>1.28&&Math.abs(s.error)>1.8||Math.abs(s.a)>.5){
+          s.stumble=Math.sign(s.w||s.error);change('queda');
+        }else change('corrigindo');
+      }
+      if(s.supported&&['apoio','corrigindo'].includes(s.phase)){
+        s.offset=Math.abs(s.error)>1?s.offset+dt:0;
+        if(Math.abs(s.a)>.48||(s.offset>.28&&Math.abs(s.lh-s.rh)>reach)){
+          s.stumble=Math.sign(s.error||s.lh-s.rh);s.w+=s.stumble*.9;change('queda');
+        }else if(s.phase==='corrigindo'&&s.u>.18&&Math.abs(s.w)<.1&&Math.abs(s.a)<.16)change('apoio');
+      }
+      if(s.phase==='queda'&&Math.abs(s.a)>1.17&&s.supported&&bodyContact&&Math.abs(s.w)<.36){
+        s.falls++;s.settle=0;change('chao');emit('impacto',{material:s.lastMaterial});
+      }
+      if(s.phase==='chao'){
+        s.settle=s.supported&&Math.abs(s.w)<.3&&Math.abs(s.vy)<3?s.settle+dt:0;
+        // Procura dois apoios válidos próximos. Sem base estável, não força a recuperação.
+        const validAt=dx=>{
+          const levels=soles.flatMap(q=>[-1,0,1].map(i=>at(q.x+dx+i*q.radius*1.25,q.z,10000).h));
+          return Math.max(...levels)-Math.min(...levels)<=reach&&Math.max(...levels)<D*.55;
+        };
+        s.push=0;
+        if(s.settle>.35&&world.recover!==false){
+          if(validAt(0)){change('erguendo');s.recovery=0;}
+          else{
+            const sign=Math.sign(s.a||s.error||1);
+            for(const d of [sign,-sign]){
+              if([18,30,45,60].some(dx=>validAt(d*dx))){s.push=d*66;break;}
+            }
+          }
+        }
+      }else s.push=0;
+      if(s.phase==='erguendo'&&s.supported){
+        s.recovery+=dt;
+        if(Math.abs(s.a)<.045&&Math.abs(s.w)<.2&&s.left&&s.right){
+          s.recovered++;s.settle=0;change('apoio');emit('recuperou');
+        }
+      }
+      if(!Number.isFinite(s.y+s.a+s.w))throw Error('Instabilidade numérica no equilíbrio.');
+      s.roll=s.a*DEG;s.lean=D*Math.sin(s.a)*.8;
+      // Apoio extra dos braços durante a recuperação: deslocamento no eixo lateral do corpo.
+      if(s.push){const d=s.push*dt;s.drift+=d;world.x+=d*c;world.z-=d*r;}
+    }
+    function advance(seconds,world){
+      carry+=clamp(seconds,0,.16);while(carry+1e-10>=STEP){integrate(world);carry-=STEP;}
+      return state();
+    }
+    function state(){return {...s,rotulo:modeNames[s.phase],elevar:s.y-D,bloqueio:['queda','chao','erguendo'].includes(s.phase),D};}
+    function stone(kind,x,z,heading=0){
+      if(!['esq','dir','ambos','baixo'].includes(kind))return null;
+      const offset=kind==='ambos'?0:kind==='dir'?soles[1].x:soles[0].x;
+      const h=heading*RAD,axisX=Math.abs(Math.cos(h))>=Math.abs(Math.sin(h));
+      const narrow=kind==='ambos'?80:22;
+      return {id:'__bloco',kind:'plataforma',x:x+offset*Math.cos(h),z:z-offset*Math.sin(h),
+        w:axisX?narrow:48,d:axisX?48:narrow,h:kind==='baixo'?5:33,material:'madeira'};
+    }
+    return {reset,jump,nudge,advance,state,events,stone,body};
+  }
+  return Object.freeze({create,profile,STEP});
+})();
+
 const Movimento = (() => {
   const WIDTH = 640, HEIGHT = 440;
   const shapes = ['capsula', 'caixa', 'elipse', 'losango', 'escudo', 'espada'];
@@ -3315,13 +3521,13 @@ function executarJogoCena(config){
       newPose[p.id]=value;
       const v=p===actor?{...value,x:state.x-p.x,z:state.z-p.z,
         y:initial.y+(scene.start.lift||0)-state.y,ry:heading+value.ry}:value;
-      tracks[p.id]=[{...v,f:0}];
+      tracks[p.id]=[{...feedback(p,v),f:0}];
     }
     lastPose=newPose;
     const matrices=M.world(actorParts,tracks,0);
     // Um passo pode encurtar a perna ao inclinar. Corrige somente a translação global,
     // mantendo todos os encaixes locais e sem aplicar duas vezes a altura do salto.
-    if(act==='walk'&&state.grounded){
+    if(act==='walk'&&state.grounded&&!phys?.bloqueio){
       let low=-Infinity;
       for(const q of actorParts){
         if(q.collider===false)continue;
@@ -3335,9 +3541,10 @@ function executarJogoCena(config){
   }
   function draw(dt){
     const elements=review?models:props(),mats=review?new Map(rest):pose(dt);
+    if(!review&&block)elements.push(block);
     for(const q of elements)mats.set(q.id,{...A.center(q),basis:M.identity});
     const scale=440*.59/Math.max(100,bodyHeight);
-    const camera=review?fixedScene:{center:[state.x,A.floor-state.y-bodyHeight*.51,state.z],yaw,pitch,zoom:M.clamp(scale*440/distance,.22,3.2)};
+    const camera=review?fixedScene:{center:[state.x+(phys?.lean??0)*.4*Math.cos(M.deg(heading)),A.floor-(phys?Math.max(0,phys.elevar*.4):state.y)-bodyHeight*.49,state.z-(phys?.lean??0)*.4*Math.sin(M.deg(heading))],yaw,pitch,zoom:M.clamp(scale*440/distance,.22,3.2)};
     view.restore(camera);
     view.renderScene([...elements,...visible],mats,[],config.grid!==false,true,false);
     const h=review?0:targetHeight;
@@ -3350,6 +3557,94 @@ function executarJogoCena(config){
     const pt=view.project({x:scene.target.x,y:A.floor-h,z:scene.target.z});
     ctx.font='600 11px system-ui';ctx.fillStyle='#ffd495';ctx.fillText('SAÍDA',pt.x+10,pt.y-13);
   }
+  // O mesmo controlador é usado pela fase incorporada e pelo HTML baixado.
+  const ui=id=>document.getElementById(id);
+  let chosen=null,block=null,activeTest=false,heldJump=false,requestJump=false,handHeight=33;
+  const markEvent=e=>{
+    const hint=ui('last-contact');
+    if(e.tipo==='pouso')hint.textContent='Pouso: '+e.apoio+' • '+e.impacto.toFixed(0)+' un/s';
+    if(e.tipo==='impacto')hint.textContent='Corpo no chão • esperando apoio';
+    if(e.tipo==='recuperou')hint.textContent='Apoio recuperado • pronto para jogar';
+    if(e.tipo==='salto')notifyGame('pulo');
+  };
+  const eq=dimension==='3d'&&!(actor.floatPct>0)?Equilibrio.create(parts,actor,{lift:scene.start.lift,onEvent:markEvent}):null;
+  let phys=eq?.state(),slow=1;
+  const lab=ui('lab');
+  ui('abrir-lab').hidden=!eq;
+  function openLab(on=true){
+    if(!eq)return;
+    lab.hidden=!on;ui('abrir-lab').setAttribute('aria-expanded',String(on));
+    if(!on)slow=1;
+  }
+  ui('abrir-lab').onclick=()=>openLab(lab.hidden);
+  ui('fechar-lab').onclick=()=>openLab(false);
+  function stoneAt(kind){
+    if(!eq)return;
+    const o=eq.stone(kind,state.x,state.z,heading);
+    if(o&&kind!=='baixo')o.h=handHeight;
+    block=o?{...o,color:'#c18c5a',shape:'caixa',name:'Apoio de teste'}:null;
+    chosen=null;
+  }
+  function trial(kind){
+    if(!eq)return;
+    if(review)toggleReview();
+    if(phys.phase==='ar'){stoneAt(kind);return;}
+    reset();clearTimeout(alertTimer);alertQueue.length=0;alertActive=false;ui('alerta-jogo').hidden=true;
+    keys.clear();activeTest=true;chosen=kind;requestJump=true;heading=0;
+    ui('last-contact').textContent='Mesmo salto • apoio aparece durante o voo';
+    canvas.focus({preventScroll:true});
+  }
+  for(const b of lab.querySelectorAll('[data-chao]'))b.onclick=()=>trial(b.dataset.chao);
+  ui('remover-bloco').onclick=()=>{stoneAt('limpo');ui('last-contact').textContent='Bloco retirado';};
+  ui('altura-bloco').oninput=e=>{handHeight=Number(e.target.value);ui('altura-teste').textContent=handHeight;};
+  ui('lento').onchange=e=>{slow=e.target.checked?.4:1;};
+  ui('empurrar').onclick=()=>{if(eq)eq.nudge(2.35);};
+  function resetPhysics(){
+    if(!eq)return;
+    eq.reset(scene.start.lift);phys=eq.state();block=chosen=null;heldJump=requestJump=activeTest=false;
+    ui('last-contact').textContent='Pule ou selecione um ensaio.';
+  }
+  function physics(dt){
+    const want=keys.has('Space');
+    if(requestJump||want&&!heldJump){eq.jump();requestJump=false;}
+    heldJump=want;
+    if(chosen&&phys.phase==='ar'&&phys.elevar>30)stoneAt(chosen);
+    const terrain=boxes.filter(q=>!(q.kind==='porta'&&opened.has(q.id)));
+    if(block)terrain.push(block);
+    const world={x:state.x,z:state.z,heading,terrain,recover:!ui('pausar-retorno').checked};
+    phys=eq.advance(dt,world);state.x=world.x;state.z=world.z;
+    state.y=Math.max(0,phys.elevar);state.vy=phys.vy;state.grounded=phys.supported;
+    const line=ui('lab-data');
+    line.dataset.fase=phys.phase;line.dataset.apoio=phys.contact;line.dataset.quedas=phys.falls;line.dataset.voltas=phys.recovered;
+    line.textContent=phys.rotulo+' · '+Math.abs(phys.roll).toFixed(0)+'°\nApoio: '+phys.contact+' · margem '+phys.margin.toFixed(1)+'\nQuedas '+phys.falls+' · retornos '+phys.recovered;
+  }
+  function feedback(p,k){
+    if(!phys||review)return k;
+    const lean=phys.roll,dir=Math.sign(lean||phys.stumble),fraction=Math.min(1,Math.abs(lean)/73);
+    if(p===actor){
+      // Soma o deslocamento de contato em coordenadas do mundo.
+      k.y=initial.y+(scene.start.lift||0)-phys.elevar;
+      k.x+=phys.lean*Math.cos(heading*Math.PI/180);k.z-=phys.lean*Math.sin(heading*Math.PI/180);
+      // O Estúdio compõe Rz·Ry·Rx; a inclinação local usa Ry·Rz para acompanhar a orientação.
+      const a=M.deg(k.ry+p.ry),b=M.deg(lean);
+      const yawM=[[Math.cos(a),0,-Math.sin(a)],[0,1,0],[Math.sin(a),0,Math.cos(a)]];
+      const rollM=[[Math.cos(b),Math.sin(b),0],[-Math.sin(b),Math.cos(b),0],[0,0,1]];
+      if(Math.abs(lean)>.0001){
+        const v=M.angles(M.compose(yawM,rollM));k.rx+=v.rx-p.rx;k.ry=v.ry-p.ry;k.r+=v.r-p.r;
+      }
+    }else if(p.papelRig==='braco'){
+      const side=p.x<0?-1:1;
+      const brace=phys.phase==='erguendo'?Math.min(1,Math.abs(phys.roll)/35):fraction;
+      k.r=k.r*(1-brace)-side*brace*(side===dir?30:58);
+      k.rx=k.rx*(1-brace)-18*brace+phys.hit*7;
+    }else if(p.papelRig==='perna'&&phys.bloqueio){
+      k.rx=k.rx*(1-fraction)+fraction*(p.x<0?20:-12);
+    }else if(p.papelRig==='pe'){
+      k.r-=M.clamp(lean*.9,-7,7);k.rx-=phys.hit*5;
+    }
+    return k;
+  }
+
 
   const gameAlerts=config.game?.alerts||[],alertQueue=[];let alertActive=false,alertTimer=0;
   function showNextGameAlert(){
@@ -3375,6 +3670,7 @@ function executarJogoCena(config){
       const x=dx,z=-dz;dx=x*right[0]+z*forward[0];dz=x*right[1]+z*forward[1];
     }
     const length=Math.hypot(dx,dz)||1;dx=dx/length*moveSpeed;dz=dz/length*moveSpeed;
+    if(phys?.bloqueio){dx=dz=0;}
     state.vx=dx;state.vz=dz;
     const oldX=state.x,oldZ=state.z;
     state.x+=state.vx*dt;
@@ -3386,12 +3682,14 @@ function executarJogoCena(config){
       if(!overlaps(o,state.x,oldZ))state.z=oldZ;
     }
     const floatPct=Math.max(0,Math.min(100,actor.floatPct||0));
+    if(eq)physics(dt);else{
     if(keys.has('Space')&&state.grounded&&floatPct<100){state.vy=178;state.grounded=false;notifyGame('pulo');}
     const gravity=290*(1-floatPct/100),previousY=state.y;
     state.vy-=gravity*dt;state.y+=state.vy*dt;state.grounded=floatPct===100;
     let floor=0;
     for(const o of boxes)if(o.kind==='plataforma'&&overlaps(o,state.x,state.z)&&previousY>=o.h&&state.y<=o.h&&state.vy<=0)floor=Math.max(floor,o.h);
     if(state.y<=floor){state.y=floor;state.vy=0;state.grounded=true;}
+    }
     for(const b of objects.filter(o=>o.kind==='botao')){
       const pressed=state.grounded&&overlaps(b,state.x,state.z);
       if(!pressed){pressedButtons.delete(b.id);continue;}
@@ -3403,10 +3701,10 @@ function executarJogoCena(config){
     }
     for(const c of objects.filter(o=>o.kind==='moeda'))if(overlaps(c,state.x,state.z)&&!collected.has(c.id)){collected.add(c.id);notifyGame('moeda',c.id);}
     const goalX=state.x-scene.target.x,goalZ=state.z-(dimension==='2d'?0:scene.target.z);
-    win=Math.hypot(goalX,state.y-targetHeight,goalZ)<24;
+    win=!phys?.bloqueio&&Math.hypot(goalX,state.y-targetHeight,goalZ)<24;
     if(win)notifyGame('chegada');
     const moving=Math.hypot(dx,dz)>1;
-    const next=state.grounded?(moving?'walk':'idle'):state.vy>0?'jump':'fall';
+    const next=phys?.bloqueio?'idle':state.grounded?(moving?'walk':'idle'):state.vy>0?'jump':'fall';
     if(next!==act){act=next;actTime=0;}else actTime+=dt;
     status.textContent=win?'Chegada concluída':opened.size?'Porta aberta · siga até o alvo':'WASD ou setas · Espaço pula · R reinicia';
   }
@@ -3414,12 +3712,17 @@ function executarJogoCena(config){
     state.x=scene.start?.x??230;state.z=dimension==='2d'?0:(scene.start?.z??0);
     state.y=scene.start?.lift??0;state.vy=0;state.grounded=state.y===0||Number(actor.floatPct)>=100;win=false;opened.clear();collected.clear();pressedButtons.clear();
     clearTimeout(alertTimer);alertQueue.length=0;alertActive=false;document.getElementById('alerta-jogo').hidden=true;
-    act='idle';actTime=0;heading=spawnFacing;lastPose=null;blend=null;previousAct=act;worldTime=0;
+    resetPhysics();act='idle';actTime=0;heading=spawnFacing;lastPose=null;blend=null;previousAct=act;worldTime=0;
     notifyGame('inicio');
     status.textContent='WASD ou setas · Espaço pula · R reinicia';
   }
   document.getElementById('reiniciar').onclick=reset;
-  function keydown(e){if(e.code==='KeyV'&&!e.repeat){toggleReview();return;}if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();if(e.code==='Escape'){parent.postMessage('estudio-voltar-cena','*');return;}keys.add(e.code);if(e.code==='KeyR')reset();}
+  function keydown(e){
+    if(e.code==='KeyB'&&!e.repeat){openLab(lab.hidden);return;}
+    if(eq&&e.code==='Digit1'){openLab();trial('esq');return;}
+    if(eq&&e.code==='Digit2'){openLab();trial('dir');return;}
+    if(eq&&e.code==='Digit3'){openLab();trial('limpo');return;}
+    if(e.code==='KeyV'&&!e.repeat){toggleReview();return;}if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();if(e.code==='Escape'){parent.postMessage('estudio-voltar-cena','*');return;}keys.add(e.code);if(e.code==='KeyR')reset();}
   addEventListener('keydown',keydown);addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
   canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
   canvas.addEventListener('pointermove',e=>{
@@ -3438,7 +3741,7 @@ function executarJogoCena(config){
   canvas.focus({preventScroll:true});
   let fps=0;
   function tick(time){
-    const dt=Math.min(.04,last?(time-last)/1000:0);last=time;if(!review){worldTime+=dt;step(dt);}draw(dt);
+    const dt=Math.min(.04,last?(time-last)/1000:0);last=time;if(!review){worldTime+=dt*slow;step(dt*slow);}draw(dt*slow);
     if(!fpsStart)fpsStart=time;
     fpsFrames++;
     if(time-fpsStart>700){fps=Math.round(fpsFrames*1000/(time-fpsStart));document.getElementById('fps').textContent=fps+' fps';fpsFrames=0;fpsStart=time;}
@@ -3455,9 +3758,9 @@ const JogoCena=(()=>{
       '<title>'+String(config.name||'Jogo').replace(/[<>]/g,'')+'</title><style>'+
       'html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#142022;color:#e2eae8;font:14px system-ui}'+
       'main{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:6px}header,footer{padding:7px 11px;background:#172124;display:flex;justify-content:space-between;gap:12px}.game-view{position:relative;min-height:0;overflow:hidden}.game-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;image-rendering:auto}.game-view .pixelated{image-rendering:pixelated}#visor{z-index:2}.game-webgl{z-index:1;pointer-events:none}.game-alert{position:absolute;z-index:4;top:14px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);padding:9px 14px;border:1px solid #8cdbd8;border-radius:6px;background:#172425ed;box-shadow:0 5px 22px #0008;text-align:center}.game-alert[data-tipo="sucesso"]{border-color:#bfeaac}.game-alert[data-tipo="atencao"]{border-color:#ffbc91}nav{display:flex;justify-content:center;gap:7px;padding:6px}button{background:#263b36;color:inherit;border:1px solid #59715f;border-radius:5px;padding:7px 12px;touch-action:none}'+
-      '</style><main><header><strong>'+String(config.name||'Jogo').replace(/[<>]/g,'')+'</strong><span id="fps">— fps</span></header>'+
-      '<div class="game-view"><canvas id="visor" tabindex="0" aria-label="Jogo tridimensional"></canvas><div id="alerta-jogo" class="game-alert" role="status" aria-live="polite" hidden></div></div>'+
-      '<footer><span id="estado" role="status"></span><button id="vista-jogo" hidden>Ver como na Cena</button><button id="reiniciar">Reiniciar</button></footer>'+
+      '#lab{position:absolute;z-index:7;top:9px;right:9px;width:min(219px,42%);max-height:calc(100% - 38px);overflow:auto;padding:10px 12px;background:#11222af2;border:1px solid #3f6367;border-radius:10px;font-size:12px;color:#cde1dc;box-shadow:0 10px 20px #07131765}#lab .lab-head{display:flex;justify-content:space-between;align-items:center}#lab strong{font-size:15px;color:#afe0c8}#lab p{line-height:1.35;margin:6px 0 9px;color:#abbec4}#lab button{font:600 11px system-ui;padding:6px;border-color:#415a61;background:#1b343c}#lab button:hover{color:#f5d69f;border-color:#cb9e65}#lab .lab-opts{display:grid;grid-template-columns:1fr 1fr;gap:5px}#lab label,#lab small,#lab output{display:block;margin-block:7px}#lab input{accent-color:#a1d9bb}#lab input[type=range]{display:block;width:100%}#lab output{color:#c9f0db;white-space:pre-line;font:11px/1.5 monospace;padding:7px;background:#0c1b23;border-radius:5px}#lab small{font-size:11px;color:#f5cf90}#abrir-lab{color:#c4f7dd;border-color:#5b877b}footer{align-items:center;gap:7px;flex-wrap:wrap;font-size:12px}footer button{padding:5px 9px}#estado{margin-right:auto}@media(max-width:680px){#lab{width:min(180px,48%)}footer{font-size:11px}footer button{font-size:11px;padding:5px}}</style><main><header><strong>'+String(config.name||'Jogo').replace(/[<>]/g,'')+'</strong><span id="fps">— fps</span></header>'+
+      '<div class="game-view"><canvas id="visor" tabindex="0" aria-label="Jogo tridimensional"></canvas><aside id="lab" hidden><div class="lab-head"><strong>Equilíbrio</strong><button id="fechar-lab" type="button" aria-label="Fechar laboratório">×</button></div><p>O salto é igual. O apoio entra depois que o Nimbo sai do chão.</p><div class="lab-opts"><button data-chao="limpo">Piso plano</button><button data-chao="ambos">Dois pés</button><button data-chao="esq">Pé esquerdo</button><button data-chao="dir">Pé direito</button><button data-chao="baixo">Degrau baixo</button><button id="empurrar">Empurrão</button></div><label>Altura • <span id="altura-teste">33</span> un.<input id="altura-bloco" type="range" min="4" max="48" value="33"></label><label><input id="lento" type="checkbox"> Câmera lenta</label><label><input id="pausar-retorno" type="checkbox"> Não levantar sozinho</label><button id="remover-bloco">Retirar apoio</button><output id="lab-data"></output><small id="last-contact"></small></aside><div id="alerta-jogo" class="game-alert" role="status" aria-live="polite" hidden></div></div>'+
+      '<footer><span id="estado" role="status"></span><button id="abrir-lab" aria-expanded="false">Equilíbrio</button><button id="vista-jogo" hidden>Ver como na Cena</button><button id="reiniciar">Reiniciar</button></footer>'+
       '<nav><button data-key="ArrowLeft">←</button><button data-key="ArrowRight">→</button><button data-key="ArrowUp">↑</button><button data-key="ArrowDown">↓</button><button data-key="Space">Pular</button></nav>'+
       '<script>'+run+'</scr'+'ipt></main></html>';
   }

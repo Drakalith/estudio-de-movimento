@@ -46,7 +46,7 @@ swap("const key=poseAt(clip?.tracks?.[p.id],time),k=p===actor?{...key,x:0,y:0,z:
 swap("if(time===track[0].f)return track[0];","if(time===track[0].f)return {...track[0]};")
 swap("    return track[track.length-1];","    return {...track[track.length-1]};")
 # O jogo e a Cena compartilham o código do visor, geometria, hierarquia e amostragem.
-body=text('src/corpo.js')
+body=text('src/corpo.js')+'\n'+text('src/equilibrio.js')
 swap('const Movimento = (() => {',body+'\nconst Movimento = (() => {')
 swap('    return {version:3,name:data.name,parts,clips,arena:ArenaFisica.read(data.arena),scene,game,...(direcao?{direcao}:{}),',"""    CorpoDiretor.bind(parts,clips,direcao);
     return {version:3,name:data.name,parts,clips,arena:ArenaFisica.read(data.arena),scene,game,...(direcao?{direcao}:{}),""")
@@ -87,6 +87,26 @@ tail=tail.replace("last=time;step(dt);if(webgl)drawWorldWebGL();else drawWorld()
 tail=tail.replace("const run='('+executarJogoCena.toString()", "const run=fontesJogo()+'\\n;('+executarJogoCena.toString()")
 tail=tail.replace("image-rendering:pixelated}.game-webgl{z-index:2;pointer-events:none}", "image-rendering:auto}.game-view .pixelated{image-rendering:pixelated}#visor{z-index:2}.game-webgl{z-index:1;pointer-events:none}")
 tail=tail.replace('<button id="reiniciar">','<button id="vista-jogo" hidden>Ver como na Cena</button><button id="reiniciar">')
+# Resposta física por contato. Substitui apenas o controle vertical do bípede rápido.
+tail=tail.replace('    state.vx=dx;state.vz=dz;',"""    if(phys?.bloqueio){dx=dz=0;}
+    state.vx=dx;state.vz=dz;""")
+run_begin=tail.index("    if(keys.has('Space')&&state.grounded")
+run_end=tail.index("    for(const b of objects.filter",run_begin)
+tail=tail[:run_begin]+"    if(eq)physics(dt);else{\n"+tail[run_begin:run_end]+"    }\n"+tail[run_end:]
+tail=tail.replace("win=Math.hypot(goalX,state.y-targetHeight,goalZ)<24;", "win=!phys?.bloqueio&&Math.hypot(goalX,state.y-targetHeight,goalZ)<24;")
+tail=tail.replace("const next=state.grounded?", "const next=phys?.bloqueio?'idle':state.grounded?")
+tail=tail.replace("    act='idle';actTime=0;heading=spawnFacing;", "    resetPhysics();act='idle';actTime=0;heading=spawnFacing;")
+tail=tail.replace("if(!review){worldTime+=dt;step(dt);}draw(dt);", "if(!review){worldTime+=dt*slow;step(dt*slow);}draw(dt*slow);")
+tail=tail.replace("function keydown(e){if(e.code==='KeyV'", """function keydown(e){
+    if(e.code==='KeyB'&&!e.repeat){openLab(lab.hidden);return;}
+    if(eq&&e.code==='Digit1'){openLab();trial('esq');return;}
+    if(eq&&e.code==='Digit2'){openLab();trial('dir');return;}
+    if(eq&&e.code==='Digit3'){openLab();trial('limpo');return;}
+    if(e.code==='KeyV'""")
+tail=tail.replace('<button id="vista-jogo"','<button id="abrir-lab" aria-expanded="false">Equilíbrio</button><button id="vista-jogo"')
+tail=tail.replace('<div id="alerta-jogo"',text('src/lab.html').strip().replace('\n','').replace("'","&#39;")+'<div id="alerta-jogo"')
+tail=tail.replace('</style><main><header><strong>',text('src/lab.css').strip().replace('\n','').replace("'","&#39;")+'</style><main><header><strong>')
+
 shared=['modelagem','textura-pixel','motor','superficie-nos','fisica-arena','visor-3d']
 snippet="function fontesJogo(){return "+json.dumps(shared)+".map(id=>document.getElementById(id).textContent).join('\\n');}"
 native=gameblock[:start_game]+snippet+"\nfunction executarJogoCena(config){\n"+text('src/jogo.js')+'\n'+alerts+tail
@@ -98,7 +118,7 @@ names=['modelagem','textura-pixel','motor','superficie-nos','fisica-arena','jogo
 core=text("src/diretor.js")
 base="\n".join(block(k) for k in names).replace(snippet,"function fontesJogo(){return "+json.dumps(libs,ensure_ascii=False)+";}")
 (ROOT/'api').mkdir(exist_ok=True)
-(ROOT/'api/motor.cjs').write_text("// Gerado por montar.py. Fonte: original.html e src/diretor.js\n"+base+'\n'+core+'\nmodule.exports={Movimento,ArenaFisica,Diretor,JogoCena,EstudioForma};\n',encoding='utf-8')
+(ROOT/'api/motor.cjs').write_text("// Gerado por montar.py. Fonte: original.html e src/diretor.js\n"+base+'\n'+core+'\nmodule.exports={Movimento,ArenaFisica,Diretor,JogoCena,EstudioForma,Equilibrio};\n',encoding='utf-8')
 # Reaproveita os triângulos do próprio visor. Nada é renderizado nem baixado no Node.
 visor=block('visor-3d')
 vec=visor[visor.index("  const add="):visor.index("  const vector=")]
@@ -112,6 +132,6 @@ swap('</style>\n</head>',optional('painel.css')+'\n</style>\n</head>')
 swap('  <script id="modelagem">',optional('painel.html')+'\n  <script id="modelagem">')
 swap("  <script>'use strict';\n\n(() => {\n  const M=Movimento, A=ArenaFisica;",'<script id="diretor-core">\n'+core+'\n</script>\n<script id="cinema">\n'+optional("cinema.js")+'\n</script>\n'+"  <script>'use strict';\n\n(() => {\n  const M=Movimento, A=ArenaFisica;")
 swap('  checkpoint=snapshot();historyButtons();\n\n  function tick(time) {','  checkpoint=snapshot();historyButtons();\n'+optional("painel.js")+'\n  function tick(time) {')
-(ROOT/'Estudio-Direcao-IA-v1.1.html').write_text(s,encoding="utf-8")
+(ROOT/'Estudio-Direcao-IA-v1.2.html').write_text(s,encoding="utf-8")
 print('Estúdio montado:',len(s.encode('utf8')),'bytes')
 

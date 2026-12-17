@@ -1,13 +1,25 @@
 # Estúdio de Movimento
 
-Um editor 3D local em português para dirigir um personagem sem redesenhá-lo a cada pedido. **Versão 1.1**: renderização compartilhada entre Cena e Jogar, pivôs preservados no treino e edição por instruções com validação.
+Um editor 3D local em português para dirigir um personagem sem redesenhá-lo a cada pedido. **Versão 1.2 experimental**: todas as correções da 1.1 e controle adaptativo de equilíbrio no jogo 3D.
 
 ## Abrir em menos de um minuto
 
-1. Baixe o repositório (Code → Download ZIP), descompacte e abra **Estudio-Direcao-IA-v1.1.html** em um navegador com WebGL. Não precisa de servidor, conta, Python ou modelo para usar o editor.
+1. Baixe o repositório (Code → Download ZIP), descompacte e abra **Estudio-Direcao-IA-v1.2.html** em um navegador com WebGL. Não precisa de servidor, conta, Python ou modelo para usar o editor.
 2. Clique em **Direção IA** e veja o Nimbo na prévia. Examine as quatro vistas, rode os planos e aplique ao projeto. Comece em um projeto vazio. Se estiver usando outra versão, salve antes por **Projeto → Baixar projeto** e reabra o JSON pela seção Projeto.
 3. Na **Cena**, clique em **Jogar**. Ande com WASD ou as setas e pule com espaço. A opção de conferir como na Cena permite ver o ator sem a pose de caminhada. O teste usa uma cópia.
 4. No **Treinamento**, execute um ensaio. Alcançar o alvo não basta para salvar: ensaios instáveis são bloqueados. A aparência do personagem não é reconstruída por um modelo de linguagem.
+
+## Teste de equilíbrio
+
+Com o Nimbo da Direção IA aplicado, abra **Cena → Jogar → Equilíbrio** (atalho B). Clique em **Piso plano**, depois **Pé esquerdo** e **Pé direito**. A cada ensaio o impulso inicial é o mesmo; a peça entra sob o pé somente após a saída do chão. Use a câmera lenta e clique em **Retirar apoio** durante o voo. Mude a altura e tente **Degrau baixo**. Desative o retorno automático para manter o corpo caído, reative para permitir que se erga.
+
+A fase e o HTML baixado usam o mesmo sistema. O controlador roda a 120 subpassos/s, usa apoios independentes derivados das solas, altura do terreno, massa aproximada e impulso angular. No plano as duas pernas apoiam; um desnível pequeno pode ser compensado. Com impacto alto e apoio suficiente de um lado só, o torque pode derrubar o corpo. Só começa a levantar com apoio e velocidade estáveis. O movimento de voltar usa controle proporcional-derivativo, não um clipe pré-gravado.
+
+É um modelo dinâmico de **um corpo com rotação lateral e membros articulados por controle de pose**, não um ragdoll 3D com corpos independentes, fraturas, torções arbitrárias ou aprendizado neural. Colisores de cenário são prismas alinhados, em unidades do editor; peso, gravidade e amortecimento foram ajustados para o jogo, não medidos em uma pessoa. Precisa de personagem 3D não flutuante com raiz, dois pés e rig compatível. Outros objetos usam o fluxo anterior. O treino genético continua separado: a recuperação não é treinada. As caixas de teste são temporárias, não alteram a cena original.
+
+### Referências de implementação
+
+Código JS próprio, sem importar os motores. Foram estudados o alvo de postura e o apoio em [Jolt Ragdoll](https://github.com/jrouwe/JoltPhysics/blob/master/Jolt/Physics/Ragdoll/Ragdoll.cpp#L647-L720) e [CharacterVirtual](https://github.com/jrouwe/JoltPhysics/blob/master/Jolt/Physics/Character/CharacterVirtual.cpp#L1168-L1181) (MIT), a seleção de ossos no [Godot](https://github.com/godotengine/godot/blob/master/scene/3d/physics/physical_bone_simulator_3d.cpp#L302-L336) (MIT) e a adesão ao piso quando se está descendo no [Rapier](https://github.com/dimforge/rapier/blob/master/src/control/character_controller.rs#L457-L489) (Apache-2.0). São referências técnicas, não equivalência de recursos.
 
 ## O que o modelo controla
 
@@ -22,7 +34,7 @@ O HTML de origem é preservado em original.html. O script montar.py aplica as mu
 
 ```sh
 python3 montar.py
-node --test testes/motor.cjs testes/api.cjs testes/encaixes.cjs
+node --test testes/motor.cjs testes/api.cjs testes/encaixes.cjs testes/equilibrio.cjs
 node api/estudio.cjs demo exemplo.json
 node api/estudio.cjs contexto exemplo.json
 node api/estudio.cjs catalogo
@@ -38,5 +50,5 @@ Use Python 3.10+ e Node 22+. No Windows pode usar `py -3` no lugar de python3. O
 
 Os relatórios em relatorios documentam o teste em Chromium e as comparações de um modelo de 31 peças em câmera equivalente. Na Cena, Jogar e HTML de jogo, o recorte do ator teve o mesmo hash em repouso. Também são comparados os pivôs durante o ensaio. É um teste do Nimbo, não prova para todo rig. O treino testa controladores simples em arena e não garante uma marcha natural. A integração da curva de aprendizagem, corpo mole, captura de movimento e paridade com grandes engines não são resultados deste protótipo.
 
-Para repetir os testes visuais, instale Playwright e seu Chromium separadamente (`npm install --no-save playwright`, `npx playwright install chromium`). Execute `node testes/navegador.cjs` e `node testes/visual.cjs`. A variável CHROME aceita o caminho de um navegador compatível. LLAMA_SERVER e LLAMA_MODEL habilitam o teste opcional de llama.cpp com um modelo local. A validação GLB opcional requer o pacote gltf-validator e `node testes/validar-glb.cjs exemplo.glb`. Não são distribuídos aqui binários de terceiros nem pesos.
+Para repetir os testes visuais, instale Playwright e seu Chromium separadamente (`npm install --no-save playwright`, `npx playwright install chromium`). Execute `node testes/navegador.cjs` e `node testes/visual.cjs`. Rode `node testes/equilibrio-web.cjs` para os dois lados no editor e no jogo exportado. A variável CHROME aceita o caminho de um navegador compatível. LLAMA_SERVER e LLAMA_MODEL habilitam o teste opcional de llama.cpp com um modelo local. A validação GLB opcional requer o pacote gltf-validator e `node testes/validar-glb.cjs exemplo.glb`. Não são distribuídos aqui binários de terceiros nem pesos.
 
