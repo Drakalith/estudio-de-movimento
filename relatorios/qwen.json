@@ -1,0 +1,350 @@
+[
+  {
+    "pedido": "Quero um robô azul acenando, câmera de frente. Sem jogo.",
+    "esperado": [
+      "guardiao",
+      "acenar",
+      "frente",
+      "azul",
+      false
+    ],
+    "receita": {
+      "modelo": "guardiao",
+      "gesto": "acenar",
+      "camera": "frente",
+      "cor": "turquesa",
+      "jogo": false
+    },
+    "ok": true,
+    "pecas": 31,
+    "itens": 0,
+    "igual": false,
+    "resolvida": {
+      "modelo": "guardiao",
+      "gesto": "acenar",
+      "camera": "frente",
+      "cor": "azul",
+      "jogo": false
+    },
+    "correcoes": [
+      "cor"
+    ],
+    "compilou": true,
+    "cumpriu": true,
+    "grupo": "desenvolvimento"
+  },
+  {
+    "pedido": "Um vaga-lume turquesa flutuando em órbita, só animação.",
+    "esperado": [
+      "vaga-lume",
+      "flutuar",
+      "orbita",
+      "turquesa",
+      false
+    ],
+    "receita": {
+      "modelo": "guardiao",
+      "gesto": "inclinar",
+      "camera": "orbita",
+      "cor": "turquesa",
+      "jogo": true
+    },
+    "ok": true,
+    "pecas": 31,
+    "itens": 5,
+    "igual": false,
+    "resolvida": {
+      "modelo": "vaga-lume",
+      "gesto": "flutuar",
+      "camera": "orbita",
+      "cor": "turquesa",
+      "jogo": false
+    },
+    "correcoes": [
+      "modelo",
+      "gesto",
+      "jogo"
+    ],
+    "compilou": true,
+    "cumpriu": true,
+    "grupo": "desenvolvimento"
+  },
+  {
+    "pedido": "Quero um jogo 3D com um guardião vermelho andando e câmera de perfil.",
+    "esperado": [
+      "guardiao",
+      "andar",
+      "perfil",
+      "vermelho",
+      true
+    ],
+    "receita": {
+      "modelo": "guardiao",
+      "gesto": "andar",
+      "camera": "perfil",
+      "cor": "vermelho",
+      "jogo": true
+    },
+    "ok": true,
+    "pecas": 31,
+    "itens": 5,
+    "igual": true,
+    "resolvida": {
+      "modelo": "guardiao",
+      "gesto": "andar",
+      "camera": "perfil",
+      "cor": "vermelho",
+      "jogo": true
+    },
+    "correcoes": [],
+    "compilou": true,
+    "cumpriu": true,
+    "grupo": "desenvolvimento"
+  },
+  {
+    "pedido": "Um farol dourado girando, câmera se aproxima.",
+    "esperado": [
+      "farol",
+      "girar",
+      "aproximar",
+      "ouro",
+      false
+    ],
+    "receita": {
+      "modelo": "guardiao",
+      "gesto": "inclinar",
+      "camera": "aproximar",
+      "cor": "turquesa",
+      "jogo": true
+    },
+    "ok": true,
+    "pecas": 31,
+    "itens": 5,
+    "igual": false,
+    "resolvida": {
+      "modelo": "farol",
+      "gesto": "girar",
+      "camera": "aproximar",
+      "cor": "ouro",
+      "jogo": false
+    },
+    "correcoes": [
+      "modelo",
+      "gesto",
+      "cor",
+      "jogo"
+    ],
+    "compilou": true,
+    "cumpriu": true,
+    "grupo": "desenvolvimento"
+  },
+  {
+    "pedido": "Robô verde pulando, câmera de frente, uma fase jogável.",
+    "esperado": [
+      "guardiao",
+      "saltar",
+      "frente",
+      "verde",
+      true
+    ],
+    "receita": {
+      "modelo": "guardiao",
+      "gesto": "pousar",
+      "camera": "frente",
+      "cor": "turquesa",
+      "jogo": true
+    },
+    "ok": true,
+    "pecas": 31,
+    "itens": 5,
+    "igual": false,
+    "resolvida": {
+      "modelo": "guardiao",
+      "gesto": "saltar",
+      "camera": "frente",
+      "cor": "verde",
+      "jogo": true
+    },
+    "correcoes": [
+      "gesto",
+      "cor"
+    ],
+    "compilou": true,
+    "cumpriu": true,
+    "grupo": "desenvolvimento"
+  },
+  {
+    "pedido": "Faça um autômato violeta olhando, visto de cima. Apenas um filme.",
+    "esperado": [
+      "guardiao",
+      "olhar",
+      "alto",
+      "violeta",
+      false
+    ],
+    "receita": {
+      "modelo": "guardiao",
+      "gesto": "olhar",
+      "camera": "perfil",
+      "cor": "violeta",
+      "jogo": false
+    },
+    "ok": true,
+    "pecas": 31,
+    "itens": 0,
+    "igual": false,
+    "resolvida": {
+      "modelo": "guardiao",
+      "gesto": "olhar",
+      "camera": "alto",
+      "cor": "violeta",
+      "jogo": false
+    },
+    "correcoes": [
+      "camera"
+    ],
+    "compilou": true,
+    "cumpriu": true,
+    "grupo": "adicional"
+  },
+  {
+    "pedido": "Lampião dourado se inclinando. Quero vê-lo de costas, só animação.",
+    "esperado": [
+      "farol",
+      "inclinar",
+      "costas",
+      "ouro",
+      false
+    ],
+    "receita": {
+      "modelo": "guardiao",
+      "gesto": "inclinar",
+      "camera": "costas",
+      "cor": "turquesa",
+      "jogo": true
+    },
+    "ok": true,
+    "pecas": 31,
+    "itens": 5,
+    "igual": false,
+    "resolvida": {
+      "modelo": "farol",
+      "gesto": "inclinar",
+      "camera": "costas",
+      "cor": "ouro",
+      "jogo": false
+    },
+    "correcoes": [
+      "modelo",
+      "cor",
+      "jogo"
+    ],
+    "compilou": true,
+    "cumpriu": true,
+    "grupo": "adicional"
+  },
+  {
+    "pedido": "Pirilampo verde pousando em um jogo. Câmera lateral.",
+    "esperado": [
+      "vaga-lume",
+      "pousar",
+      "perfil",
+      "verde",
+      true
+    ],
+    "receita": {
+      "modelo": "guardiao",
+      "gesto": "pousar",
+      "camera": "alto",
+      "cor": "vermelho",
+      "jogo": true
+    },
+    "ok": true,
+    "pecas": 31,
+    "itens": 5,
+    "igual": false,
+    "resolvida": {
+      "modelo": "vaga-lume",
+      "gesto": "pousar",
+      "camera": "perfil",
+      "cor": "verde",
+      "jogo": true
+    },
+    "correcoes": [
+      "modelo",
+      "camera",
+      "cor"
+    ],
+    "compilou": true,
+    "cumpriu": true,
+    "grupo": "adicional"
+  },
+  {
+    "pedido": "Crie uma fase com Nimbo preto marchando e a câmera se afastando.",
+    "esperado": [
+      "guardiao",
+      "andar",
+      "afastar",
+      "preto",
+      true
+    ],
+    "receita": {
+      "modelo": "guardiao",
+      "gesto": "andar",
+      "camera": "afastar",
+      "cor": "preto",
+      "jogo": true
+    },
+    "ok": true,
+    "pecas": 31,
+    "itens": 5,
+    "igual": true,
+    "resolvida": {
+      "modelo": "guardiao",
+      "gesto": "andar",
+      "camera": "afastar",
+      "cor": "preto",
+      "jogo": true
+    },
+    "correcoes": [],
+    "compilou": true,
+    "cumpriu": true,
+    "grupo": "adicional"
+  },
+  {
+    "pedido": "Lanterna rosa flutuando, vista em 360 graus.",
+    "esperado": [
+      "farol",
+      "flutuar",
+      "giro",
+      "rosa",
+      false
+    ],
+    "receita": {
+      "modelo": "guardiao",
+      "gesto": "flutuar",
+      "camera": "orbita",
+      "cor": "rosa",
+      "jogo": true
+    },
+    "ok": true,
+    "pecas": 31,
+    "itens": 5,
+    "igual": false,
+    "resolvida": {
+      "modelo": "farol",
+      "gesto": "flutuar",
+      "camera": "giro",
+      "cor": "rosa",
+      "jogo": false
+    },
+    "correcoes": [
+      "modelo",
+      "camera",
+      "jogo"
+    ],
+    "compilou": true,
+    "cumpriu": true,
+    "grupo": "adicional"
+  }
+]

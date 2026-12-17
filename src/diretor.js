@@ -100,7 +100,9 @@ const Diretor = (() => {
       if(!plain(r)||!ids.has(r.id)||rigs.some(q=>q.id===r.id)||!plain(r.bones))continue;
       const family=M.descendants(parts,r.id),bones={};
       for(const [k,v] of Object.entries(r.bones))if(['cabeca','braco-e','braco-d','mao-e','mao-d','perna-e','perna-d','pe-e','pe-d','antena','asa-e','asa-d','olho-e','olho-d','cachecol'].includes(k)&&family.has(v))bones[k]=v;
-      rigs.push({id:r.id,modelo:['guardiao','vaga-lume','farol'].includes(r.modelo)?r.modelo:'livre',bones});
+      const rig={id:r.id,modelo:['guardiao','vaga-lume','farol','viajante'].includes(r.modelo)?r.modelo:'livre',bones};
+      if(r.modelo==='viajante'&&r.origem){try{rig.origem=PonteAvatar.translate(r.origem).code;}catch{}}
+      rigs.push(rig);
     }
     return {versao:1,travas,planos,rigs};
   }
@@ -200,7 +202,8 @@ const Diretor = (() => {
     if(kind==='saltar'){track(subject,'y',[0,6,-52,-68,-52,6,0]);for(const [s,z] of [['e',1],['d',-1]])at('braco-'+s,'r',[0,-5*z,66*z,8*z,0]);}
     if(kind==='pousar'){track(subject,'y',[-78,-30,5,-4,0]);c.loop=false;}
     if(kind==='acenar'){
-      track(b['braco-d']??subject,'r',[0,-112,-112,-112,0]);
+      if(!b['braco-d']&&b['braco-e'])track(b['braco-e'],'r',[0,112,112,112,0]);
+      else track(b['braco-d']??subject,'r',[0,-112,-112,-112,0]);
       at('mao-d','r',[0,-41,-15,-46,-15,0]);at('cabeca','r',[0,-6,-6,0]);
     }
     if(kind==='andar'){
@@ -269,6 +272,18 @@ const Diretor = (() => {
         switch(o.op){
         case 'titulo':
           keys(o,['op','nome']);p.name=word(o.nome,80);changes.push('Projeto: '+p.name);break;
+        case 'avatar':{
+          keys(o,['op','id','origem','pos']);
+          const uid=id(o.id),pos=xyz(o.pos??[320,180,0],-600,600,'pos');
+          ok(uid.length<=20,'ID','O ID do avatar precisa ter até 20 caracteres.');
+          const removeBase=isBlank(p);
+          let rig;
+          try{rig=PonteAvatar.create(o.origem,uid,pos,add);}catch(e){if(e instanceof Rejeicao)throw e;fail('AVATAR',e.message);}
+          if(removeBase){p.parts.shift();for(const k of ['part','base'])if(p.arena.settings[k]==='p1')p.arena.settings[k]='';}
+          d.rigs.push(rig);mode='criar';current=rig.id;
+          changes.push('Montar viajante articulado: '+piece(current).name);
+          notes.push('Conversão estilizada. A paleta é aproximada. Sem copiar sprites, malhas, tecidos ou animações externas.');break;
+        }
         case 'modelo':{
           keys(o,['op','modelo','id','nome','pos','cor']);
           if(has(o,'nome'))word(o.nome);
@@ -297,7 +312,7 @@ const Diretor = (() => {
             if(q===from){[c.x,c.y,c.z]=xyz(o.pos,-1000,1000,'pos');c.name=word(o.nome??to);}
             add(c);if(hidden.has(q.id)){hidden.add(c.id);d.travas.push(c.id);}
           }
-          const rig=d.rigs.find(r=>r.id===from.id);if(rig)d.rigs.push({id:to,modelo:rig.modelo,bones:Object.fromEntries(Object.entries(rig.bones).map(([b,v])=>[b,map.get(v)]))});
+          const rig=d.rigs.find(r=>r.id===from.id);if(rig)d.rigs.push({id:to,modelo:rig.modelo,...(rig.origem?{origem:copy(rig.origem)}:{}),bones:Object.fromEntries(Object.entries(rig.bones).map(([b,v])=>[b,map.get(v)]))});
           current=to;mode='criar';changes.push('Duplicar '+from.name+' sem alterar a origem');break;
         }
         case 'clipe':{
@@ -489,9 +504,23 @@ const Diretor = (() => {
       {op:'plano',foco:hero,clipe:plan.acoes.find(o=>o.op==='jogador').andar,camera:'perfil',segundos:2.1,legenda:'Em frente.',atmosfera:'outono',sons:[{tipo:'folhas',duracao:2.1,pan:.3},{tipo:'vento',duracao:2.1},...[.14,.58,1.02,1.46,1.9].map((em,i)=>({tipo:'passo',em,pan:(i-2)*.24,material:'madeira',volume:.75}))]});
     return plan;
   }
+  function avatarPlan(source,raw,recipe){
+    const p=normal(source);
+    ok(isBlank(p),'OCUPADO','Abra um projeto vazio para testar este personagem. Salve o atual antes de criar outro.');
+    const a=PonteAvatar.parse(raw),plan=recipe?shortPlan(p,{...recipe,modelo:'guardiao',cor:'manter'}):demo(p),root='viajante';
+    // Mantém o percurso de referência, mas com outra identidade e suas próprias trilhas.
+    plan.acoes[0]={op:'avatar',id:root,origem:a.code};
+    for(const x of plan.acoes.slice(1)){
+      if(x.op==='titulo')x.nome=a.name+' · A travessia';
+      for(const key of ['alvo','id','foco','clipe','andar','pulo','queda','parado'])
+        if(typeof x[key]==='string'&&/^nimbo(?:$|-)/.test(x[key]))x[key]=root+x[key].slice(5);
+    }
+    return plan;
+  }
   function examples(){
     return [
       {op:'titulo',nome:'O sentinela'},
+      {op:'avatar',id:'viajante',origem:{av:[0,1,1,2,0]}},
       {op:'modelo',id:'rio',modelo:'guardiao',cor:'#298588'},
       {op:'peca',id:'cristal',pai:'rio',nome:'Selo',forma:'losango',tamanho:[12,16,8],pos:[0,7,32],cor:'#ec9652',material:'vidro'},
       {op:'editar',alvo:'cristal',rot:[0,10,2]},
@@ -560,5 +589,5 @@ const Diretor = (() => {
     return {receita:opts,explicito:picks,corrigido:adjusted,plano:shortPlan(p,opts,current)};
   }
 
-  return Object.freeze({hints,resolve,compile,normal,summary,rev,read,catalog,prompt,demo,shortPlan,shortSchema,inferPayload,planInput,signature});
+  return Object.freeze({hints,resolve,compile,normal,summary,rev,read,catalog,prompt,demo,avatarPlan,shortPlan,shortSchema,inferPayload,planInput,signature});
 })();

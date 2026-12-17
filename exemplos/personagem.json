@@ -1,0 +1,17 @@
+{
+  "schema": "brumaforte.personagem",
+  "version": 1,
+  "kind": "human",
+  "name": "Noa",
+  "model": {
+    "height": 104,
+    "legs": 111,
+    "head": 90,
+    "trunk": 96,
+    "outfit": "conjunto-capa",
+    "hair": "curto",
+    "hairColor": "#ac5130",
+    "eyeColor": "#20172d",
+    "skin": "#e2a978"
+  }
+}

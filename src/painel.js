@@ -154,9 +154,31 @@
       clear(false);restoreEdit(side);refreshIdentity();render(D.normal(project));U('code').value='';
       write(side==='undo'?'Ação desfeita.':'Ação refeita.');
     });
-    bind('demo',()=>predict(D.demo(project)));
+    bind('demo',()=>{U('modelo').value='guardiao';U('cor-rotulo').hidden=false;predict(D.demo(project));});
+    let avatarSource=null;
+    U('av').oninput=()=>{avatarSource=null;};
+    function previewOld(data){
+      try{
+        const source=PonteAvatar.parse(data),plan=D.avatarPlan(project,source.code);
+        avatarSource=source.code;U('modelo').value='viajante';U('cor-rotulo').hidden=true;U('jogo').checked=true;
+        text('ficha-av',source.describe);
+        predict(plan,{msg:source.name+' · interpretação 3D com roupa, sem copiar o desenho ou o atlas.'});
+      }catch(e){text('ficha-av','Nenhuma alteração. '+explain(e));invalid(e);}
+    }
+    bind('preview-av',()=>previewOld(U('av').value));
+    U('bruma-json').onchange=async e=>{
+      const file=e.target.files[0];e.target.value='';if(!file)return;
+      if(!/\.json$/i.test(file.name)||file.size>300000)return invalid(Error('Escolha o personagem.json extraído do pacote, até 300 kB.'));
+      const b=base();try{
+        const raw=await file.text();if(!dialog.open||base()!==b)return;
+        previewOld(raw);
+      }catch(e){invalid(e);}
+    };
     U('peca').onchange=()=>{identify();if(!draft)render(D.normal(project));};
-    U('modelo').onchange=()=>{U('cor-rotulo').hidden=U('modelo').value==='atual';};
+    U('modelo').onchange=()=>{
+      U('cor-rotulo').hidden=['atual','viajante'].includes(U('modelo').value);
+      if(U('modelo').value==='viajante')U('bruma').open=true;
+    };
     bind('lock',()=>{
       if(draft||task)return;
       const d=project.direcao=D.read(project.direcao,project.parts,project.clips),s=family(selectedId()),l=new Set(d.travas);
@@ -165,6 +187,10 @@
     });
     function recipe(){
       const modelo=U('modelo').value;
+      if(modelo==='viajante'){
+        try{predict(D.avatarPlan(project,avatarSource||U('av').value,{gesto:U('gesto').value,camera:U('camera').value,jogo:U('jogo').checked}));}
+        catch(e){invalid(e);}return;
+      }
       try{predict(D.shortPlan(project,{modelo,gesto:U('gesto').value,camera:U('camera').value,cor:modelo==='atual'?'manter':U('cor').value,jogo:U('jogo').checked},selectedId()));}
       catch(e){invalid(e);}
     }
@@ -273,4 +299,3 @@
       animar:(texto,usarAtual=false)=>D.resolve(project,texto,usarAtual,activeId).plano
     })});
   })();
-

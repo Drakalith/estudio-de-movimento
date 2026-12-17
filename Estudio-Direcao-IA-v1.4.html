@@ -890,7 +890,7 @@ progress { width: 100%; height: 7px; vertical-align: middle; }
       <div data-panel-dir="simples">
         <h3>O que vamos filmar?</h3>
         <p>Escolha um modelo ou use o seu. Nenhuma peça muda até você aprovar.</p>
-        <label>Personagem ou objeto<select id="dir-modelo"><option value="guardiao">Nimbo · guardião</option><option value="vaga-lume">Lume · vaga-lume</option><option value="farol">Farol de âmbar</option><option value="atual">Manter a peça selecionada</option></select></label>
+        <label>Personagem ou objeto<select id="dir-modelo"><option value="guardiao">Nimbo · guardião</option><option value="vaga-lume">Lume · vaga-lume</option><option value="farol">Farol de âmbar</option><option value="viajante">Viajante · Brumaforte</option><option value="atual">Manter a peça selecionada</option></select></label>
         <div class="dir-dupla">
           <label>Ação<select id="dir-gesto"></select></label>
           <label>Câmera<select id="dir-camera"></select></label>
@@ -925,6 +925,14 @@ progress { width: 100%; height: 7px; vertical-align: middle; }
         <div class="dir-dupla"><button type="button" id="dir-plan-save">Baixar plano</button><button type="button" id="dir-catalog">Catálogo</button></div>
         <p class="dir-tip">O contexto contém nomes e posições, sem imagens. Confira os dados antes de colar em outro serviço.</p>
       </div>
+      <details class="dir-controls-more" id="dir-bruma">
+        <summary>Personagem do Brumaforte</summary>
+        <p>Salve o seu projeto e use Projeto → Novo. Cole os 5 números de Criar personagem. Ou extraia o ZIP da Bancada e abra somente o personagem.json de um humanoide.</p>
+        <label>Código de aparência<input id="dir-av" value="0,1,1,2,0" maxlength="108" autocomplete="off"></label>
+        <button type="button" class="dir-solid" id="dir-preview-av">Ver viajante em 3D</button>
+        <label>Ou escolha o personagem.json<input type="file" id="dir-bruma-json" accept=".json,application/json"></label>
+        <p id="dir-ficha-av" class="dir-tip">Adaptação 3D com roupa. Não copia o desenho original nem os tecidos anatômicos.</p>
+      </details>
       <details class="dir-controls-more" id="dir-identidade"><summary>Identidade e proteção</summary>
         <label>Peça do projeto atual<select id="dir-peca"></select></label>
         <div id="dir-identity"></div>
@@ -1178,6 +1186,118 @@ const TexturaPixel=(()=>{
   <script id="motor">'use strict';
 
 'use strict';
+// Tradutor de dados (não de código). As formas 3D e as cores padrão abaixo são
+// interpretações próprias. Não incorporam sprites, atlas, pele nem scripts externos.
+const PonteAvatar=(()=>{
+  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+  const obj=o=>o&&typeof o==='object'&&!Array.isArray(o);
+  const check=(ok,msg)=>{if(!ok)throw new Error(msg);};
+  const labels=[['curto','preso'],['escura','média','clara'],['preto','castanho','ruivo escuro','loiro','platinado','ruivo','laranja','azul','verde'],['azul','branca','verde','verde clara','vermelha','roxa','amarela'],['marinho','vinho','marrom','cinza','azul claro']];
+  const pal=[
+    ['#854c32','#ce8b61','#edbc96'],
+    ['#211e2d','#63392d','#8a3f39','#efba53','#ddd9d3','#c45432','#ea8830','#315a93','#417855'],
+    ['#346bab','#f4eade','#369071','#9ac763','#c9444c','#8855a1','#e3ac42'],
+    ['#283958','#62354b','#72533d','#565b63','#698fba']];
+  function av(raw){
+    check(Array.isArray(raw)&&raw.length===5,'O código av precisa de cinco números.');
+    return raw.map((v,i)=>{check(Number.isInteger(v)&&v>=0&&v<labels[i].length,'Número '+(i+1)+': use de 0 a '+(labels[i].length-1)+'.');return v;});
+  }
+  function plainName(v){
+    check(v===undefined||typeof v==='string','Nome de personagem inválido.');
+    const name=(v??'Viajante').trim().slice(0,40);
+    check(name&&!/[\u0000-\u001f<>]/.test(name),'Use um nome sem marcação.');return name;
+  }
+  function color(v,base){
+    if(v===undefined)return base;
+    check(typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v),'Use cores #RRGGBB.');return v.toLowerCase();
+  }
+  function number(m,k,lo,hi){
+    if(!own(m,k))return 100;
+    const v=m[k];check(Number.isFinite(v)&&v>=lo&&v<=hi,'Proporção inválida: '+k+'.');return v;
+  }
+  function translate(data){
+    check(obj(data),'Informe o código av ou um personagem da Bancada.');
+    if(own(data,'av')){
+      check(Object.keys(data).every(k=>k==='av'||k==='name'),'Além de av, só o campo name é aceito.');
+      const a=av(data.av),name=plainName(data.name);
+      return {source:'av',name,code:{av:a,...(data.name?{name}:{})},
+        hair:labels[0][a[0]],skin:pal[0][a[1]],hairColor:pal[1][a[2]],shirt:pal[2][a[3]],pants:pal[3][a[4]],eyes:'#33252b',
+        height:1,head:1,width:1,legs:1,cape:false,missing:false,describe:a.map((n,i)=>labels[i][n]).join(' · ')};
+    }
+    check(data.schema==='brumaforte.personagem'&&data.version===1,'Esperado personagem.json no formato brumaforte.personagem v1.');
+    check(data.kind==='human','A importação aceita apenas o humanoide da Bancada, não a forma livre.');
+    const m=data.model,name=plainName(data.name);check(obj(m),'O arquivo não tem descrição do corpo.');
+    const hair=m.hair??'curto',outfit=m.outfit??'nenhuma';
+    check(['raspado','curto','preso','solto'].includes(hair),'Cabelo incompatível.');
+    check(['nenhuma','capa','conjunto','conjunto-capa'].includes(outfit),'Traje incompatível.');
+    check(m.withoutArm===undefined||typeof m.withoutArm==='boolean','Estado do braço inválido.');
+    const model={height:number(m,'height',72,120),head:number(m,'head',73,129),trunk:number(m,'trunk',87,128),legs:number(m,'legs',73,125),
+      hair,hairColor:color(m.hairColor,'#57372e'),eyeColor:color(m.eyeColor,'#52362a'),skin:color(m.skin,'#c9825c'),outfit,withoutArm:!!m.withoutArm};
+    const code={schema:'brumaforte.personagem',version:1,kind:'human',name,model};
+    return {name,source:'bancada',code,hair,skin:model.skin,hairColor:model.hairColor,shirt:'#2b7b81',pants:'#293a52',eyes:model.eyeColor,
+      height:model.height/100,head:model.head/100,width:model.trunk/100,legs:model.legs/100,cape:outfit.includes('capa'),missing:model.withoutArm,
+      describe:'Bancada · proporções, cabelo, cores e braços. Figurino 3D simplificado.'};
+  }
+  function parse(value){
+    if(typeof value==='string'){
+      check(value.length<=300000,'O limite de leitura é 300 kB.');
+      const s=value.trim();
+      if(/^\d+(\s*[,; ]\s*\d+){4}$/.test(s))value={av:s.split(/[,; ]+/).map(Number)};
+      else{try{value=JSON.parse(s);}catch{throw Error('Cole os cinco números de av ou escolha o personagem.json extraído do ZIP.');}}
+    }
+    if(Array.isArray(value))value={av:value};return translate(value);
+  }
+  function create(input,root,pos,add){
+    const a=translate(input),M=Movimento,bones={},scale=a.height,w=a.width,h=a.head,leg=a.legs;
+    const [x,y,z]=pos,ink='#232d3c',trim='#e6b875',boot='#5a3f33',lining='#664133';
+    const round=n=>Math.round(n*100)/100;
+    const s=n=>round(n*scale),len=n=>Math.max(6,s(n));
+    const piece=(id,name,parent,xyz,size,shape,col,r=0,mat='plastico')=>{
+      const key=id?root+'-'+id:root,pid=parent===null?null:parent?root+'-'+parent:root;
+      const v=id?xyz.map(s):[x,y,z],dims=size.map(len);
+      const q={...M.part(key,name,pid,v[0],v[1],dims[0],dims[1],shape,col,r),z:v[2],d:dims[2],material:mat};
+      add(q);if(id)bones[id]=key;return q;
+    };
+    piece('',a.name,null,[0,0,0],[48*w,58,35],'capsula',a.shirt);
+    piece('gola','Gola','',[0,-2,1],[30*w,10,24],'capsula',ink);
+    piece('cinto','Cinto','',[0,45,0],[50*w,10,37],'capsula',lining);
+    piece('fivela','Fivela','',[0,46,18],[12,8,6],'caixa',trim);
+    piece('pescoco','Pescoço','',[0,-10,0],[18,18,17],'capsula',a.skin);
+    piece('cabeca','Rosto','',[0,-52*h-5,0],[60*h,54*h,48*h],'capsula',a.skin);
+    if(a.hair!=='raspado'){
+      piece('cabelo','Cabelo','cabeca',[0,-6*h,-3*h],[66*h,25*h,52*h],'capsula',a.hairColor);
+      piece('nuca','Nuca','cabeca',[0,4*h,-15*h],[59*h,(a.hair==='solto'?63:31)*h,24*h],'capsula',a.hairColor);
+      piece('franja','Franja','cabeca',[-12*h,5*h,18*h],[31*h,17*h,13*h],'capsula',a.hairColor,17);
+      if(a.hair==='preso'){
+        piece('laco','Laço','cabeca',[0,1*h,-27*h],[16*h,15*h,18*h],'elipse',trim);
+        piece('rabo','Cabelo preso','laco',[0,7*h,-6*h],[21*h,48*h,17*h],'capsula',a.hairColor,-11);
+      }
+    }
+    for(const [tag,b] of [['e',-1],['d',1]]){
+      const side=tag==='e'?'E':'D';
+      piece('olho-'+tag,'Olho '+side,'cabeca',[b*12*h,25*h,22.2*h],[7*h,10*h,6*h],'capsula',a.eyes);
+      piece('orelha-'+tag,'Orelha '+side,'cabeca',[b*29*h,24*h,0],[9*h,13*h,8*h],'elipse',a.skin);
+      if(a.hair!=='raspado')piece('mecha-'+tag,'Mecha '+side,'cabeca',[b*26*h,7*h,6*h],[12*h,22*h,17*h],'capsula',a.hairColor);
+      if(!(a.missing&&tag==='d')){
+        piece('braco-'+tag,'Braço '+side,'',[b*(22*w+5),6,0],[15,36,17],'capsula',a.shirt,-b*8);
+        piece('ombro-'+tag,'Ombro '+side,'braco-'+tag,[0,-1,0],[18,18,20],'capsula',a.shirt);
+        piece('punho-'+tag,'Punho '+side,'braco-'+tag,[0,28,0],[17,9,18],'capsula',ink);
+        piece('mao-'+tag,'Mão '+side,'braco-'+tag,[0,34,0],[17,19,17],'elipse',a.skin);
+      }
+      piece('perna-'+tag,'Perna '+side,'',[b*12*w,50,0],[20*w,43*leg,21],'capsula',a.pants);
+      piece('pe-'+tag,'Bota '+side,'perna-'+tag,[0,34*leg,4],[22*w,18,30],'capsula',boot);
+      piece('sola-'+tag,'Sola '+side,'pe-'+tag,[0,13,0],[23*w,7,31],'capsula',ink,0,'borracha');
+    }
+    piece('alca','Alça','',[14*w,8,16],[8,44,8],'caixa',lining,32);
+    piece('pochete','Bolsa','',[-13*w,34,18],[21,15,12],'capsula',boot);
+    piece('broche','Fecho','pochete',[0,3,6],[7,7,6],'losango',trim);
+    if(a.cape)piece('capa','Capa','',[0,0,-20],[55*w,80,9],'escudo','#883e3f');
+    return {id:root,modelo:'viajante',bones,origem:a.code};
+  }
+  return Object.freeze({parse,translate,create});
+})();
+
+'use strict';
 // Mesa comum a filme e jogo. Sem fetch, plugin ou faixas de terceiros.
 // A síntese também pode ser exercitada em um OfflineAudioContext.
 const PalcoSom=(()=>{
@@ -1354,7 +1474,7 @@ const CorpoDiretor=(()=>{
   function bind(parts,clips,d){
     if(!d)return;
     for(const rig of d.rigs){
-      if(!['guardiao','vaga-lume','farol'].includes(rig.modelo))continue;
+      if(!['guardiao','vaga-lume','farol','viajante'].includes(rig.modelo))continue;
       const family=Movimento.descendants(parts,rig.id);
       for(const q of parts){
         if(!family.has(q.id))continue;
@@ -1401,7 +1521,6 @@ const CorpoDiretor=(()=>{
   }
   return Object.freeze({bind,bodies,axis,check});
 })();
-
 
 'use strict';
 // Dinâmica reduzida de equilíbrio. Coordenadas do Estúdio: Y aponta para baixo;
@@ -3755,6 +3874,7 @@ function executarJogoCena(config){
   const ui=id=>document.getElementById(id);
   let chosen=null,block=null,activeTest=false,heldJump=false,requestJump=false,handHeight=33;
   let ambientTimer=0,walkDistance=0,whichFoot=0;
+  for(const b of document.querySelectorAll('[data-som="ativar"],[data-som="fechar"]'))b.addEventListener('click',()=>canvas.focus({preventScroll:true}));
   const acoustic=PalcoSom.controls(document.querySelector('[data-palco]'),m=>{
     if(m){ambientTimer=0;ambient(0);}
   });
@@ -3990,7 +4110,7 @@ const JogoCena=(()=>{
       'html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#142022;color:#e2eae8;font:14px system-ui}'+
       'main{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:6px}header,footer{padding:7px 11px;background:#172124;display:flex;justify-content:space-between;gap:12px}.game-view{position:relative;min-height:0;overflow:hidden}.game-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;image-rendering:auto}.game-view .pixelated{image-rendering:pixelated}#visor{z-index:2}.game-webgl{z-index:1;pointer-events:none}.game-alert{position:absolute;z-index:4;top:14px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);padding:9px 14px;border:1px solid #8cdbd8;border-radius:6px;background:#172425ed;box-shadow:0 5px 22px #0008;text-align:center}.game-alert[data-tipo="sucesso"]{border-color:#bfeaac}.game-alert[data-tipo="atencao"]{border-color:#ffbc91}nav{display:flex;justify-content:center;gap:7px;padding:6px}button{background:#263b36;color:inherit;border:1px solid #59715f;border-radius:5px;padding:7px 12px;touch-action:none}'+
       '#lab{position:absolute;z-index:7;top:9px;right:9px;width:min(219px,42%);max-height:calc(100% - 38px);overflow:auto;padding:10px 12px;background:#11222af2;border:1px solid #3f6367;border-radius:10px;font-size:12px;color:#cde1dc;box-shadow:0 10px 20px #07131765}#lab .lab-head{display:flex;justify-content:space-between;align-items:center}#lab strong{font-size:15px;color:#afe0c8}#lab p{line-height:1.35;margin:6px 0 9px;color:#abbec4}#lab button{font:600 11px system-ui;padding:6px;border-color:#415a61;background:#1b343c}#lab button:hover{color:#f5d69f;border-color:#cb9e65}#lab .lab-opts{display:grid;grid-template-columns:1fr 1fr;gap:5px}#lab label,#lab small,#lab output{display:block;margin-block:7px}#lab input{accent-color:#a1d9bb}#lab input[type=range]{display:block;width:100%}#lab output{color:#c9f0db;white-space:pre-line;font:11px/1.5 monospace;padding:7px;background:#0c1b23;border-radius:5px}#lab small{font-size:11px;color:#f5cf90}#abrir-lab{color:#c4f7dd;border-color:#5b877b}footer{align-items:center;gap:7px;flex-wrap:wrap;font-size:12px}footer button{padding:5px 9px}#estado{margin-right:auto}@media(max-width:680px){#lab{width:min(180px,48%)}footer{font-size:11px}footer button{font-size:11px;padding:5px}}.som-strip{display:flex;align-items:center;gap:4px;flex:none;font:12px system-ui}.som-strip button,.som-strip select{margin:0;cursor:pointer;background:#19343b;color:#b6e0dd;padding:5px 8px;border:1px solid #3b5b63;border-radius:6px;font:600 11px system-ui;white-space:nowrap;min-width:0}.som-strip button:hover,.som-strip button[aria-pressed=true]{border-color:#bad69e;background:#244b49;color:#d2ffdb}.som-strip section{position:absolute;z-index:22;bottom:46px;right:8px;width:min(215px,92%);box-sizing:border-box;max-height:calc(100% - 54px);padding:10px 13px;overflow:auto;background:#11232bf7;color:#d6e8ea;border-radius:10px;border:1px solid #43616d;box-shadow:0 10px 25px #0006}.som-strip section[hidden]{display:none}.som-strip strong{font-size:14px;color:#abe3cc}.som-strip section div,.som-strip section label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;color:#d8e4e8;font:12px system-ui}.som-strip section label.som-arq{display:block;margin-block:8px}.som-strip section input[type=range]{width:57%;accent-color:#98d5bd;min-width:20px;height:14px}.som-strip section input[type=file]{width:100%;height:auto;font-size:10px;padding:3px;display:block;box-sizing:border-box}.som-strip section small{line-height:1.35;color:#a9c7cc;white-space:normal;font-size:10.5px;display:block}.som-strip [data-som=mensagem]{color:#f1cb95}.som-strip select{max-width:93px;height:auto}.som-strip [data-som=fechar]{padding:2px 6px}.dir-filme{position:relative}.dir-player{gap:7px;padding:0 9px}.dir-player input[type=range][data-film=bar]{flex:1}.dir-tela .dir-atmo{z-index:1}.dir-tela [data-film=caption],.dir-tela [data-film=badge]{z-index:2}@media(max-width:650px){.dir-player{padding:0 5px;gap:5px}.dir-player output{font-size:9px}.som-strip button{padding:4px;font-size:10px}.som-strip section{bottom:40px;max-height:calc(100% - 42px)}}</style><main><header><strong>'+String(config.name||'Jogo').replace(/[<>]/g,'')+'</strong><span id="fps">— fps</span></header>'+
-      '<div class="game-view"><canvas id="visor" tabindex="0" aria-label="Jogo tridimensional"></canvas><aside id="lab" hidden><div class="lab-head"><strong>Equilíbrio</strong><button id="fechar-lab" type="button" aria-label="Fechar laboratório">×</button></div><p>O salto é igual. O apoio entra depois que o Nimbo sai do chão.</p><div class="lab-opts"><button data-chao="limpo">Piso plano</button><button data-chao="ambos">Dois pés</button><button data-chao="esq">Pé esquerdo</button><button data-chao="dir">Pé direito</button><button data-chao="baixo">Degrau baixo</button><button id="empurrar">Empurrão</button></div><label>Altura • <span id="altura-teste">33</span> un.<input id="altura-bloco" type="range" min="4" max="48" value="33"></label><label><input id="lento" type="checkbox"> Câmera lenta</label><label><input id="pausar-retorno" type="checkbox"> Não levantar sozinho</label><button id="remover-bloco">Retirar apoio</button><output id="lab-data"></output><small id="last-contact"></small></aside><div id="alerta-jogo" class="game-alert" role="status" aria-live="polite" hidden></div></div>'+
+      '<div class="game-view"><canvas id="visor" tabindex="0" aria-label="Jogo tridimensional"></canvas><aside id="lab" hidden><div class="lab-head"><strong>Equilíbrio</strong><button id="fechar-lab" type="button" aria-label="Fechar laboratório">×</button></div><p>O salto é igual. O apoio entra depois que o personagem sai do chão.</p><div class="lab-opts"><button data-chao="limpo">Piso plano</button><button data-chao="ambos">Dois pés</button><button data-chao="esq">Pé esquerdo</button><button data-chao="dir">Pé direito</button><button data-chao="baixo">Degrau baixo</button><button id="empurrar">Empurrão</button></div><label>Altura • <span id="altura-teste">33</span> un.<input id="altura-bloco" type="range" min="4" max="48" value="33"></label><label><input id="lento" type="checkbox"> Câmera lenta</label><label><input id="pausar-retorno" type="checkbox"> Não levantar sozinho</label><button id="remover-bloco">Retirar apoio</button><output id="lab-data"></output><small id="last-contact"></small></aside><div id="alerta-jogo" class="game-alert" role="status" aria-live="polite" hidden></div></div>'+
       '<footer><span id="estado" role="status"></span><div class="som-strip" data-palco><button type="button" data-som="ativar" aria-pressed="false">Ligar som</button><button type="button" data-som="mesa" title="Volumes e fontes de áudio">Mixar</button><section data-som="painel" aria-label="Mesa de som" hidden><div><strong>Som da cena</strong><button type="button" data-som="fechar" aria-label="Fechar mesa">×</button></div><label>Geral<input type="range" data-canal="geral" min="0" max="100" value="58"></label><label>Ambiente<input type="range" data-canal="ambiente" min="0" max="100" value="47"></label><label>Efeitos<input type="range" data-canal="efeitos" min="0" max="100" value="72"></label><label>Música<input type="range" data-canal="musica" min="0" max="100" value="28"></label><div><select aria-label="Escolha a fonte" data-som="tipo"></select><button type="button" data-som="ouvir">Testar som</button></div><label class="som-arq">Trocar por gravação nesta sessão<input type="file" data-som="arquivo" accept="audio/*"></label><div><button type="button" data-som="restaurar">Voltar à síntese</button><small>2 MiB · 15 s máx.</small></div><small data-som="mensagem" role="status">Ligue o som para testar. Nada é enviado.</small></section></div><button id="abrir-lab" aria-expanded="false">Equilíbrio</button><button id="vista-jogo" hidden>Ver como na Cena</button><button id="reiniciar">Reiniciar</button></footer>'+
       '<nav><button data-key="ArrowLeft">←</button><button data-key="ArrowRight">→</button><button data-key="ArrowUp">↑</button><button data-key="ArrowDown">↓</button><button data-key="Space">Pular</button></nav>'+
       '<script>'+run+'</scr'+'ipt></main></html>';
@@ -4366,7 +4486,9 @@ const Diretor = (() => {
       if(!plain(r)||!ids.has(r.id)||rigs.some(q=>q.id===r.id)||!plain(r.bones))continue;
       const family=M.descendants(parts,r.id),bones={};
       for(const [k,v] of Object.entries(r.bones))if(['cabeca','braco-e','braco-d','mao-e','mao-d','perna-e','perna-d','pe-e','pe-d','antena','asa-e','asa-d','olho-e','olho-d','cachecol'].includes(k)&&family.has(v))bones[k]=v;
-      rigs.push({id:r.id,modelo:['guardiao','vaga-lume','farol'].includes(r.modelo)?r.modelo:'livre',bones});
+      const rig={id:r.id,modelo:['guardiao','vaga-lume','farol','viajante'].includes(r.modelo)?r.modelo:'livre',bones};
+      if(r.modelo==='viajante'&&r.origem){try{rig.origem=PonteAvatar.translate(r.origem).code;}catch{}}
+      rigs.push(rig);
     }
     return {versao:1,travas,planos,rigs};
   }
@@ -4466,7 +4588,8 @@ const Diretor = (() => {
     if(kind==='saltar'){track(subject,'y',[0,6,-52,-68,-52,6,0]);for(const [s,z] of [['e',1],['d',-1]])at('braco-'+s,'r',[0,-5*z,66*z,8*z,0]);}
     if(kind==='pousar'){track(subject,'y',[-78,-30,5,-4,0]);c.loop=false;}
     if(kind==='acenar'){
-      track(b['braco-d']??subject,'r',[0,-112,-112,-112,0]);
+      if(!b['braco-d']&&b['braco-e'])track(b['braco-e'],'r',[0,112,112,112,0]);
+      else track(b['braco-d']??subject,'r',[0,-112,-112,-112,0]);
       at('mao-d','r',[0,-41,-15,-46,-15,0]);at('cabeca','r',[0,-6,-6,0]);
     }
     if(kind==='andar'){
@@ -4535,6 +4658,18 @@ const Diretor = (() => {
         switch(o.op){
         case 'titulo':
           keys(o,['op','nome']);p.name=word(o.nome,80);changes.push('Projeto: '+p.name);break;
+        case 'avatar':{
+          keys(o,['op','id','origem','pos']);
+          const uid=id(o.id),pos=xyz(o.pos??[320,180,0],-600,600,'pos');
+          ok(uid.length<=20,'ID','O ID do avatar precisa ter até 20 caracteres.');
+          const removeBase=isBlank(p);
+          let rig;
+          try{rig=PonteAvatar.create(o.origem,uid,pos,add);}catch(e){if(e instanceof Rejeicao)throw e;fail('AVATAR',e.message);}
+          if(removeBase){p.parts.shift();for(const k of ['part','base'])if(p.arena.settings[k]==='p1')p.arena.settings[k]='';}
+          d.rigs.push(rig);mode='criar';current=rig.id;
+          changes.push('Montar viajante articulado: '+piece(current).name);
+          notes.push('Conversão estilizada. A paleta é aproximada. Sem copiar sprites, malhas, tecidos ou animações externas.');break;
+        }
         case 'modelo':{
           keys(o,['op','modelo','id','nome','pos','cor']);
           if(has(o,'nome'))word(o.nome);
@@ -4563,7 +4698,7 @@ const Diretor = (() => {
             if(q===from){[c.x,c.y,c.z]=xyz(o.pos,-1000,1000,'pos');c.name=word(o.nome??to);}
             add(c);if(hidden.has(q.id)){hidden.add(c.id);d.travas.push(c.id);}
           }
-          const rig=d.rigs.find(r=>r.id===from.id);if(rig)d.rigs.push({id:to,modelo:rig.modelo,bones:Object.fromEntries(Object.entries(rig.bones).map(([b,v])=>[b,map.get(v)]))});
+          const rig=d.rigs.find(r=>r.id===from.id);if(rig)d.rigs.push({id:to,modelo:rig.modelo,...(rig.origem?{origem:copy(rig.origem)}:{}),bones:Object.fromEntries(Object.entries(rig.bones).map(([b,v])=>[b,map.get(v)]))});
           current=to;mode='criar';changes.push('Duplicar '+from.name+' sem alterar a origem');break;
         }
         case 'clipe':{
@@ -4755,9 +4890,23 @@ const Diretor = (() => {
       {op:'plano',foco:hero,clipe:plan.acoes.find(o=>o.op==='jogador').andar,camera:'perfil',segundos:2.1,legenda:'Em frente.',atmosfera:'outono',sons:[{tipo:'folhas',duracao:2.1,pan:.3},{tipo:'vento',duracao:2.1},...[.14,.58,1.02,1.46,1.9].map((em,i)=>({tipo:'passo',em,pan:(i-2)*.24,material:'madeira',volume:.75}))]});
     return plan;
   }
+  function avatarPlan(source,raw,recipe){
+    const p=normal(source);
+    ok(isBlank(p),'OCUPADO','Abra um projeto vazio para testar este personagem. Salve o atual antes de criar outro.');
+    const a=PonteAvatar.parse(raw),plan=recipe?shortPlan(p,{...recipe,modelo:'guardiao',cor:'manter'}):demo(p),root='viajante';
+    // Mantém o percurso de referência, mas com outra identidade e suas próprias trilhas.
+    plan.acoes[0]={op:'avatar',id:root,origem:a.code};
+    for(const x of plan.acoes.slice(1)){
+      if(x.op==='titulo')x.nome=a.name+' · A travessia';
+      for(const key of ['alvo','id','foco','clipe','andar','pulo','queda','parado'])
+        if(typeof x[key]==='string'&&/^nimbo(?:$|-)/.test(x[key]))x[key]=root+x[key].slice(5);
+    }
+    return plan;
+  }
   function examples(){
     return [
       {op:'titulo',nome:'O sentinela'},
+      {op:'avatar',id:'viajante',origem:{av:[0,1,1,2,0]}},
       {op:'modelo',id:'rio',modelo:'guardiao',cor:'#298588'},
       {op:'peca',id:'cristal',pai:'rio',nome:'Selo',forma:'losango',tamanho:[12,16,8],pos:[0,7,32],cor:'#ec9652',material:'vidro'},
       {op:'editar',alvo:'cristal',rot:[0,10,2]},
@@ -4826,7 +4975,7 @@ const Diretor = (() => {
     return {receita:opts,explicito:picks,corrigido:adjusted,plano:shortPlan(p,opts,current)};
   }
 
-  return Object.freeze({hints,resolve,compile,normal,summary,rev,read,catalog,prompt,demo,shortPlan,shortSchema,inferPayload,planInput,signature});
+  return Object.freeze({hints,resolve,compile,normal,summary,rev,read,catalog,prompt,demo,avatarPlan,shortPlan,shortSchema,inferPayload,planInput,signature});
 })();
 
 </script>
@@ -7544,9 +7693,31 @@ self.onmessage=e=>{
       clear(false);restoreEdit(side);refreshIdentity();render(D.normal(project));U('code').value='';
       write(side==='undo'?'Ação desfeita.':'Ação refeita.');
     });
-    bind('demo',()=>predict(D.demo(project)));
+    bind('demo',()=>{U('modelo').value='guardiao';U('cor-rotulo').hidden=false;predict(D.demo(project));});
+    let avatarSource=null;
+    U('av').oninput=()=>{avatarSource=null;};
+    function previewOld(data){
+      try{
+        const source=PonteAvatar.parse(data),plan=D.avatarPlan(project,source.code);
+        avatarSource=source.code;U('modelo').value='viajante';U('cor-rotulo').hidden=true;U('jogo').checked=true;
+        text('ficha-av',source.describe);
+        predict(plan,{msg:source.name+' · interpretação 3D com roupa, sem copiar o desenho ou o atlas.'});
+      }catch(e){text('ficha-av','Nenhuma alteração. '+explain(e));invalid(e);}
+    }
+    bind('preview-av',()=>previewOld(U('av').value));
+    U('bruma-json').onchange=async e=>{
+      const file=e.target.files[0];e.target.value='';if(!file)return;
+      if(!/\.json$/i.test(file.name)||file.size>300000)return invalid(Error('Escolha o personagem.json extraído do pacote, até 300 kB.'));
+      const b=base();try{
+        const raw=await file.text();if(!dialog.open||base()!==b)return;
+        previewOld(raw);
+      }catch(e){invalid(e);}
+    };
     U('peca').onchange=()=>{identify();if(!draft)render(D.normal(project));};
-    U('modelo').onchange=()=>{U('cor-rotulo').hidden=U('modelo').value==='atual';};
+    U('modelo').onchange=()=>{
+      U('cor-rotulo').hidden=['atual','viajante'].includes(U('modelo').value);
+      if(U('modelo').value==='viajante')U('bruma').open=true;
+    };
     bind('lock',()=>{
       if(draft||task)return;
       const d=project.direcao=D.read(project.direcao,project.parts,project.clips),s=family(selectedId()),l=new Set(d.travas);
@@ -7555,6 +7726,10 @@ self.onmessage=e=>{
     });
     function recipe(){
       const modelo=U('modelo').value;
+      if(modelo==='viajante'){
+        try{predict(D.avatarPlan(project,avatarSource||U('av').value,{gesto:U('gesto').value,camera:U('camera').value,jogo:U('jogo').checked}));}
+        catch(e){invalid(e);}return;
+      }
       try{predict(D.shortPlan(project,{modelo,gesto:U('gesto').value,camera:U('camera').value,cor:modelo==='atual'?'manter':U('cor').value,jogo:U('jogo').checked},selectedId()));}
       catch(e){invalid(e);}
     }
@@ -7663,7 +7838,6 @@ self.onmessage=e=>{
       animar:(texto,usarAtual=false)=>D.resolve(project,texto,usarAtual,activeId).plano
     })});
   })();
-
 
   function tick(time) {
     if(!fpsStart)fpsStart=time;

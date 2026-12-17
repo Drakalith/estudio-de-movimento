@@ -3,12 +3,12 @@
   "erros": [],
   "editor": {
     "caido": "Caído · 85°\nApoio: corpo · margem 0.0\nQuedas 1 · retornos 0",
-    "emPe": "Em pé · 0°\nApoio: ambos · margem 25.0\nQuedas 1 · retornos 1",
+    "emPe": "Em pé · 0°\nApoio: ambos · margem 25.1\nQuedas 1 · retornos 1",
     "plano": "Em pé · 0°\nApoio: ambos · margem 25.1\nQuedas 0 · retornos 0"
   },
   "exportado": {
     "caido": "Caído · 85°\nApoio: corpo · margem 0.0\nQuedas 1 · retornos 0",
-    "emPe": "Em pé · 0°\nApoio: ambos · margem 25.1\nQuedas 1 · retornos 1",
+    "emPe": "Em pé · 0°\nApoio: ambos · margem 25.0\nQuedas 1 · retornos 1",
     "plano": "Em pé · 0°\nApoio: ambos · margem 25.1\nQuedas 0 · retornos 0"
   }
 }

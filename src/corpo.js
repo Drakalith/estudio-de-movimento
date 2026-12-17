@@ -10,7 +10,7 @@ const CorpoDiretor=(()=>{
   function bind(parts,clips,d){
     if(!d)return;
     for(const rig of d.rigs){
-      if(!['guardiao','vaga-lume','farol'].includes(rig.modelo))continue;
+      if(!['guardiao','vaga-lume','farol','viajante'].includes(rig.modelo))continue;
       const family=Movimento.descendants(parts,rig.id);
       for(const q of parts){
         if(!family.has(q.id))continue;
@@ -57,4 +57,3 @@ const CorpoDiretor=(()=>{
   }
   return Object.freeze({bind,bodies,axis,check});
 })();
-

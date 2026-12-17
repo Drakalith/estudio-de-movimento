@@ -122,6 +122,7 @@
   const ui=id=>document.getElementById(id);
   let chosen=null,block=null,activeTest=false,heldJump=false,requestJump=false,handHeight=33;
   let ambientTimer=0,walkDistance=0,whichFoot=0;
+  for(const b of document.querySelectorAll('[data-som="ativar"],[data-som="fechar"]'))b.addEventListener('click',()=>canvas.focus({preventScroll:true}));
   const acoustic=PalcoSom.controls(document.querySelector('[data-palco]'),m=>{
     if(m){ambientTimer=0;ambient(0);}
   });

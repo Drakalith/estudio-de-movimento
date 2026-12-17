@@ -4,9 +4,9 @@
 
 **Crie um personagem, filme uma cena e jogue com ele.**
 
-Versão 1.3 · Laboratório de física · Em português · Funciona no navegador
+Versão 1.4 · Laboratório de física · Em português · Funciona no navegador
 
-[Abrir o arquivo do editor](Estudio-Direcao-IA-v1.3.html) · [Baixar ZIP](https://github.com/Drakalith/estudio-de-movimento/archive/refs/heads/evolucao-fisica.zip) · [Guia técnico](docs/GUIA.md)
+[Abrir o arquivo do editor](Estudio-Direcao-IA-v1.4.html) · [Baixar ZIP](https://github.com/Drakalith/estudio-de-movimento/archive/refs/heads/evolucao-fisica.zip) · [Guia técnico](docs/GUIA.md)
 
 </div>
 
@@ -20,7 +20,7 @@ Imagine que você está dirigindo um pequeno filme. O robô acima se chama **Nim
 
 ## Experimente em um minuto
 
-1. No alto desta página, clique em **Baixar ZIP**. No Windows, clique com o botão direito no arquivo baixado e escolha **Extrair tudo**. Entre na pasta extraída e dê dois cliques em **Estudio-Direcao-IA-v1.3.html**. Se o GitHub mostrar um monte de texto quando você clica no HTML, volte e baixe o ZIP.
+1. No alto desta página, clique em **Baixar ZIP**. No Windows, clique com o botão direito no arquivo baixado e escolha **Extrair tudo**. Entre na pasta extraída e dê dois cliques em **Estudio-Direcao-IA-v1.4.html**. Se o GitHub mostrar um monte de texto quando você clica no HTML, volte e baixe o ZIP.
 2. Em **Direção IA**, abra **Exemplo: Nimbo e o portão**. Aperte ▶ para assistir. A câmera gira ao redor do Nimbo, chega perto e depois mostra o robô de lado. Clique em **Aplicar ao projeto** para usar esse exemplo.
 3. Em **Cena → Jogar**, segure **D** ou **→**. Pegue a moeda amarela, pise no botão vermelho, passe pelo portão e chegue à saída. **Espaço** pula, **R** reinicia e **Esc** volta à cena.
 
@@ -28,6 +28,18 @@ Imagine que você está dirigindo um pequeno filme. O robô acima se chama **Nim
 |:---:|:---:|
 | [![Cena com o personagem, a moeda, a porta e a saída na grade 3D](docs/telas/cena.png)](docs/telas/cena.png) | [![O guardião no teste jogável com os controles e o objetivo da fase](docs/telas/jogo.png)](docs/telas/jogo.png) |
 | A moeda fica entre o Nimbo e o botão vermelho. | Ao pisar no botão, você vê o portão se abrir. |
+
+## Experimente com outro personagem
+
+Salve o seu projeto antes de trocar. Clique em **Projeto → Novo** e abra **Direção IA → Personagem do Brumaforte**. Você tem dois caminhos:
+
+| Com cinco números | Com o arquivo da Bancada |
+|:---:|:---:|
+| [![O viajante de cabelo castanho, blusa verde e bolsa no segundo plano](docs/telas/viajante.png)](docs/telas/viajante.png) | [![Noa no teste de equilíbrio em pé com as duas botas no chão](docs/telas/noa.png)](docs/telas/noa.png) |
+| Digite **1,1,1,2,0**. Clique em **Ver viajante em 3D**. | Escolha **[personagem.json](exemplos/personagem.json)** na pasta exemplos do ZIP. |
+| Você vê o viajante de blusa verde. | Você vê Noa, de cabelo ruivo e capa. |
+
+Depois clique em **Aplicar ao projeto → Cena → Jogar**. O desenho original não é copiado. O Estúdio lê as escolhas de aparência e monta outro personagem em 3D, com peças que você pode editar. [O que passa de um formato para o outro](docs/PERSONAGENS.md).
 
 ## Mesma animação. Outra aterrissagem.
 
@@ -80,6 +92,12 @@ Para as 31 peças do Nimbo, o teste reproduz a mesma câmera e pose em **Cena**,
 [Comparação numérica](relatorios/comparacao.json) · [Fluxos no Chromium](relatorios/navegador.json) · [Teste visual reproduzível](testes/visual.cjs)
 
 </details>
+
+## O que já passou pelos testes?
+
+Na última rodada, os **38 testes automáticos de código** passaram. Também foram testados no Chromium o treinamento, o salto, as duas formas de trazer personagens, a trilha sonora e os arquivos exportados. A conclusão é específica desses exemplos.
+
+Num teste com dez frases curtas, uma IA local de 0,6 bilhão de parâmetros acertou as cinco escolhas de apenas duas frases sem ajuda. Com o catálogo e a conferência das palavras explícitas pelo motor, acertou as dez. Isso não quer dizer que vá entender qualquer pedido. [Como repetimos os testes e onde o modelo errou](docs/VERIFICACAO.md).
 
 ## Por dentro do motor
 

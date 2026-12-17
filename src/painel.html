@@ -39,7 +39,7 @@
       <div data-panel-dir="simples">
         <h3>O que vamos filmar?</h3>
         <p>Escolha um modelo ou use o seu. Nenhuma peça muda até você aprovar.</p>
-        <label>Personagem ou objeto<select id="dir-modelo"><option value="guardiao">Nimbo · guardião</option><option value="vaga-lume">Lume · vaga-lume</option><option value="farol">Farol de âmbar</option><option value="atual">Manter a peça selecionada</option></select></label>
+        <label>Personagem ou objeto<select id="dir-modelo"><option value="guardiao">Nimbo · guardião</option><option value="vaga-lume">Lume · vaga-lume</option><option value="farol">Farol de âmbar</option><option value="viajante">Viajante · Brumaforte</option><option value="atual">Manter a peça selecionada</option></select></label>
         <div class="dir-dupla">
           <label>Ação<select id="dir-gesto"></select></label>
           <label>Câmera<select id="dir-camera"></select></label>
@@ -74,6 +74,14 @@
         <div class="dir-dupla"><button type="button" id="dir-plan-save">Baixar plano</button><button type="button" id="dir-catalog">Catálogo</button></div>
         <p class="dir-tip">O contexto contém nomes e posições, sem imagens. Confira os dados antes de colar em outro serviço.</p>
       </div>
+      <details class="dir-controls-more" id="dir-bruma">
+        <summary>Personagem do Brumaforte</summary>
+        <p>Salve o seu projeto e use Projeto → Novo. Cole os 5 números de Criar personagem. Ou extraia o ZIP da Bancada e abra somente o personagem.json de um humanoide.</p>
+        <label>Código de aparência<input id="dir-av" value="0,1,1,2,0" maxlength="108" autocomplete="off"></label>
+        <button type="button" class="dir-solid" id="dir-preview-av">Ver viajante em 3D</button>
+        <label>Ou escolha o personagem.json<input type="file" id="dir-bruma-json" accept=".json,application/json"></label>
+        <p id="dir-ficha-av" class="dir-tip">Adaptação 3D com roupa. Não copia o desenho original nem os tecidos anatômicos.</p>
+      </details>
       <details class="dir-controls-more" id="dir-identidade"><summary>Identidade e proteção</summary>
         <label>Peça do projeto atual<select id="dir-peca"></select></label>
         <div id="dir-identity"></div>

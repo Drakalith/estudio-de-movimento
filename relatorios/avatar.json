@@ -1,0 +1,25 @@
+{
+  "browser": "131.0.6778.204",
+  "exemplos": [
+    {
+      "tipo": "av",
+      "pecas": 34,
+      "clipes": 5,
+      "tomadas": 3,
+      "reabriuSemAlteracoes": true,
+      "pousoPlano": true,
+      "retornoAposQueda": true
+    },
+    {
+      "tipo": "bancada",
+      "pecas": 33,
+      "clipes": 5,
+      "tomadas": 3,
+      "reabriuSemAlteracoes": true,
+      "pousoPlano": true,
+      "retornoAposQueda": true
+    }
+  ],
+  "errors": [],
+  "network": []
+}

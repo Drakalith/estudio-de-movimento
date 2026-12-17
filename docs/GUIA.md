@@ -1,10 +1,10 @@
 # Estúdio de Movimento
 
-Um editor 3D local em português para dirigir um personagem sem redesenhá-lo a cada pedido. **Versão 1.3 experimental**: inclui as correções da 1.1, o equilíbrio da 1.2 e o som de ambiente, eventos e filmes.
+Um editor 3D local em português para dirigir um personagem sem redesenhá-lo a cada pedido. **Versão 1.4 experimental**: inclui as correções da 1.1, o equilíbrio da 1.2, o áudio da 1.3 e a [ponte entre personagens](PERSONAGENS.md).
 
 ## Abrir em menos de um minuto
 
-1. Baixe o repositório (Code → Download ZIP), descompacte e abra **Estudio-Direcao-IA-v1.3.html** em um navegador com WebGL. Não precisa de servidor, conta, Python ou modelo para usar o editor.
+1. Baixe o repositório (Code → Download ZIP), descompacte e abra **Estudio-Direcao-IA-v1.4.html** em um navegador com WebGL. Não precisa de servidor, conta, Python ou modelo para usar o editor.
 2. Clique em **Direção IA** e veja o Nimbo na prévia. Examine as quatro vistas, rode os planos e aplique ao projeto. Comece em um projeto vazio. Se estiver usando outra versão, salve antes por **Projeto → Baixar projeto** e reabra o JSON pela seção Projeto.
 3. Na **Cena**, clique em **Jogar**. Ande com WASD ou as setas e pule com espaço. A opção de conferir como na Cena permite ver o ator sem a pose de caminhada. O teste usa uma cópia.
 4. No **Treinamento**, execute um ensaio. Alcançar o alvo não basta para salvar: ensaios instáveis são bloqueados. A aparência do personagem não é reconstruída por um modelo de linguagem.
@@ -34,7 +34,7 @@ O HTML de origem é preservado em original.html. O script montar.py aplica as mu
 
 ```sh
 python3 montar.py
-node --test testes/motor.cjs testes/api.cjs testes/encaixes.cjs testes/equilibrio.cjs testes/som.cjs
+node --test testes/motor.cjs testes/api.cjs testes/encaixes.cjs testes/equilibrio.cjs testes/som.cjs testes/avatar.cjs
 node api/estudio.cjs demo exemplo.json
 node api/estudio.cjs contexto exemplo.json
 node api/estudio.cjs catalogo
@@ -50,5 +50,5 @@ Use Python 3.10+ e Node 22+. No Windows pode usar `py -3` no lugar de python3. O
 
 Os relatórios em relatorios documentam o teste em Chromium e as comparações de um modelo de 31 peças em câmera equivalente. Na Cena, Jogar e HTML de jogo, o recorte do ator teve o mesmo hash em repouso. Também são comparados os pivôs durante o ensaio. É um teste do Nimbo, não prova para todo rig. O treino testa controladores simples em arena e não garante uma marcha natural. A integração da curva de aprendizagem, corpo mole, captura de movimento e paridade com grandes engines não são resultados deste protótipo.
 
-Para repetir os testes visuais, instale Playwright e seu Chromium separadamente (`npm install --no-save playwright`, `npx playwright install chromium`). Execute `node testes/navegador.cjs` e `node testes/visual.cjs`. Rode `node testes/equilibrio-web.cjs` para os dois lados no editor e no jogo exportado. Para o áudio, rode `node testes/som-web.cjs` e veja [a mesa de som](SONORIZACAO.md). A variável CHROME aceita o caminho de um navegador compatível. LLAMA_SERVER e LLAMA_MODEL habilitam o teste opcional de llama.cpp com um modelo local. A validação GLB opcional requer o pacote gltf-validator e `node testes/validar-glb.cjs exemplo.glb`. Não são distribuídos aqui binários de terceiros nem pesos.
+Para repetir os testes visuais, instale Playwright e seu Chromium separadamente (`npm install --no-save playwright`, `npx playwright install chromium`). Execute `node testes/navegador.cjs` e `node testes/visual.cjs`. Rode `node testes/equilibrio-web.cjs` para os dois lados no editor e no jogo exportado. Para o áudio, rode `node testes/som-web.cjs` e veja [a mesa de som](SONORIZACAO.md). A variável CHROME aceita o caminho de um navegador compatível. LLAMA_SERVER e LLAMA_MODEL habilitam o teste opcional de llama.cpp com um modelo local. A validação GLB opcional requer o pacote gltf-validator e `node testes/validar-glb.cjs exemplo.glb`. Não são distribuídos aqui binários de terceiros nem pesos. Para os dois formatos de personagem, execute `node testes/avatar-web.cjs`. [Método e resultados](VERIFICACAO.md).
 

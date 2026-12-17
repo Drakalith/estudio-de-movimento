@@ -6,7 +6,7 @@
   "editor": [
     {
       "tipo": "vento",
-      "em": 0.03,
+      "em": 0.0503,
       "duracao": 3,
       "canal": "ambiente",
       "material": "pedra",
@@ -26,7 +26,7 @@
     },
     {
       "tipo": "sino",
-      "em": 0.7,
+      "em": 0.7203,
       "duracao": 2.33,
       "canal": "efeitos",
       "material": "pedra",
@@ -36,7 +36,7 @@
     },
     {
       "tipo": "passo",
-      "em": 1.3206,
+      "em": 1.2307,
       "duracao": 0.17,
       "canal": "efeitos",
       "material": "pedra",
@@ -46,7 +46,7 @@
     },
     {
       "tipo": "passo",
-      "em": 1.7009,
+      "em": 1.579,
       "duracao": 0.17,
       "canal": "efeitos",
       "material": "pedra",
@@ -68,7 +68,7 @@
     },
     {
       "tipo": "trilha",
-      "em": 0.061,
+      "em": 0.0813,
       "duracao": 3,
       "canal": "musica",
       "material": "pedra",
@@ -138,7 +138,7 @@
     },
     {
       "tipo": "folhas",
-      "em": 0.0493,
+      "em": 0.061,
       "duracao": 12,
       "canal": "ambiente",
       "material": "pedra",
@@ -148,7 +148,7 @@
     },
     {
       "tipo": "trilha",
-      "em": 0.0813,
+      "em": 0.0987,
       "duracao": 12,
       "canal": "musica",
       "material": "pedra",
@@ -158,7 +158,7 @@
     },
     {
       "tipo": "salto",
-      "em": 0.1887,
+      "em": 0.2293,
       "duracao": 0.24,
       "canal": "efeitos",
       "material": "pedra",
@@ -168,7 +168,7 @@
     },
     {
       "tipo": "pouso",
-      "em": 1.161,
+      "em": 1.2103,
       "duracao": 0.34,
       "canal": "efeitos",
       "material": "madeira",
@@ -178,7 +178,7 @@
     },
     {
       "tipo": "batida",
-      "em": 2.1188,
+      "em": 2.1595,
       "duracao": 0.56,
       "canal": "efeitos",
       "material": "madeira",
@@ -188,7 +188,7 @@
     },
     {
       "tipo": "moeda",
-      "em": 5.21,
+      "em": 5.2506,
       "duracao": 0.46,
       "canal": "efeitos",
       "material": "pedra",
@@ -198,7 +198,7 @@
     },
     {
       "tipo": "passo",
-      "em": 5.329,
+      "em": 5.3609,
       "duracao": 0.17,
       "canal": "efeitos",
       "material": "pedra",
@@ -208,7 +208,7 @@
     },
     {
       "tipo": "passo",
-      "em": 5.6395,
+      "em": 5.6802,
       "duracao": 0.17,
       "canal": "efeitos",
       "material": "pedra",
@@ -218,7 +218,7 @@
     },
     {
       "tipo": "porta",
-      "em": 5.8485,
+      "em": 5.8805,
       "duracao": 0.76,
       "canal": "efeitos",
       "material": "pedra",

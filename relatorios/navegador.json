@@ -15,6 +15,6 @@
   ],
   "erros": [],
   "acessosHTTP": [
-    "http://127.0.0.1:28788/v1/chat/completions"
+    "http://127.0.0.1:38788/v1/chat/completions"
   ]
 }

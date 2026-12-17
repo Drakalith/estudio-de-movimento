@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url'),{plan}=require('./espelho.cjs');
 const root=path.resolve(__dirname,'..'),out=path.resolve(process.env.RESULTADOS||'saidas-de-teste');
-const editor=path.join(root,process.env.EDITOR||'Estudio-Direcao-IA-v1.3.html');
+const editor=path.join(root,process.env.EDITOR||'Estudio-Direcao-IA-v1.4.html');
 fs.mkdirSync(out,{recursive:true});
 function wav(){
  const n=3200,b=Buffer.alloc(44+2*n);b.write('RIFF',0);b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);
