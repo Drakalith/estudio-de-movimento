@@ -1,0 +1,52 @@
+<dialog id="oficina" aria-labelledby="oficina-title">
+ <header class="of-head"><div><small>ESTÚDIO DE MOVIMENTO / MODELAGEM</small><h2 id="oficina-title">Oficina 3D</h2></div><button type="button" id="oficina-fechar" aria-label="Fechar oficina">×</button></header>
+ <div class="of-work">
+  <aside class="of-side">
+   <h3>O que vamos modelar?</h3>
+   <select id="oficina-tipo" aria-label="Modelo"><option value="pessoa">Viajante adulto · moletom verde</option><option value="perfil">Espírito · perfil 3D</option></select>
+   <p id="oficina-descricao"></p>
+   <button type="button" id="oficina-lousa">Criar volume a partir da Lousa</button>
+   <fieldset id="oficina-costura">
+    <legend>Proporção e molde</legend>
+    <label>Ombros<input type="range" id="of-ombros" min=".83" max="1.20" step=".01" value="1"></label>
+    <label>Cabeça<input type="range" id="of-cabeca" min=".83" max="1.20" step=".01" value="1"></label>
+    <label>Folga do moletom<input type="range" id="of-tecido" min=".73" max="1.34" step=".01" value="1"></label>
+    <label>Largura da calça<input type="range" id="of-calca" min=".83" max="1.20" step=".01" value="1"></label>
+   </fieldset>
+   <fieldset id="oficina-perfil" hidden>
+    <legend>Forma e efeito</legend>
+    <label>Brilho<input id="of-brilho" type="range" min="0" max="1" step=".01" value=".56"></label>
+    <label>Raio das fagulhas<input id="of-raio" type="range" min="0" max="28" step=".5" value="10"></label>
+    <label>Quantidade<input id="of-particulas" type="range" min="0" max="64" step="1" value="16"></label>
+    <label class="of-check"><input id="of-rosto" type="checkbox" checked> Rosto 3D no volume</label>
+    <details><summary>Anéis do perfil</summary><p>Altura, X, Z, raio X e raio Z de cada anel, em centímetros.</p>
+     <textarea id="of-aneis" rows="5" spellcheck="false" aria-label="Anéis JSON"></textarea><button type="button" id="of-an-aplicar">Ver perfil</button>
+    </details>
+   </fieldset>
+   <fieldset>
+    <legend>Pintar</legend>
+    <label>Parte da malha<select id="oficina-regiao"></select></label>
+    <label>Cor <input type="color" id="oficina-cor" value="#274b42"></label>
+    <button type="button" id="oficina-pintar">Pintar região</button>
+    <label class="of-check"><input type="checkbox" id="oficina-face"> Clique na malha para pintar uma face</label>
+   </fieldset>
+   <details>
+    <summary>Editar um vértice</summary>
+    <div class="of-grid">
+     <label>Índice<input id="of-v" type="number" min="0" value="0"></label>
+     <label>X<input id="of-x" type="number" min="-12" max="12" value="0"></label>
+     <label>Y<input id="of-y" type="number" min="-12" max="12" value="0"></label>
+     <label>Z<input id="of-z" type="number" min="-12" max="12" value="0"></label>
+    </div>
+    <button type="button" id="of-puxar">Mover vértice</button>
+    <p>Deslocamentos locais em centímetros. Os índices são os mesmos do diagnóstico e do plano JSON.</p>
+   </details>
+  </aside>
+  <section class="of-preview">
+   <div class="of-camera"><button type="button" data-of-view="frente">Frente</button><button type="button" data-of-view="lado">Perfil</button><button type="button" data-of-view="costas">Costas</button><button type="button" data-of-view="retrato">Retrato</button><button type="button" data-of-view="corrida">Corrida</button></div>
+   <div class="of-canvas"><canvas id="oficina-webgl" aria-hidden="true"></canvas><canvas id="oficina-overlay" aria-label="Vista da malha 3D"></canvas><p id="oficina-tag">PRÉVIA · NÃO APLICADA</p></div>
+   <div class="of-status"><output id="oficina-detalhes"></output><output id="oficina-status" aria-live="polite"></output></div>
+  </section>
+ </div>
+ <footer class="of-foot"><button id="oficina-undo" type="button">Desfazer na prévia</button><button id="oficina-save" type="button">Baixar projeto</button><button id="oficina-obj" type="button">Baixar OBJ</button><button id="oficina-apply" class="primary" type="button">Aplicar ao Estúdio</button></footer>
+</dialog>

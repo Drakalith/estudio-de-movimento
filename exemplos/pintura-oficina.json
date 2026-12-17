@@ -1,0 +1,17 @@
+[
+  {
+    "op": "cor",
+    "regiao": "tecido",
+    "cor": "#4a7355"
+  },
+  {
+    "op": "pessoa",
+    "campo": "tecido",
+    "valor": 1.14
+  },
+  {
+    "op": "cor",
+    "regiao": "sapato",
+    "cor": "#638d85"
+  }
+]

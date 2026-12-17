@@ -1,0 +1,185 @@
+{
+  "version": 3,
+  "name": "Novo projeto",
+  "parts": [
+    {
+      "id": "espirito",
+      "name": "Espírito de bruma",
+      "parent": null,
+      "x": 320,
+      "y": 150,
+      "z": 0,
+      "w": 54,
+      "h": 100,
+      "d": 54,
+      "shape": "capsula",
+      "color": "#395e49",
+      "material": "plastico",
+      "layer": "corpo",
+      "collider": false,
+      "fixed": false,
+      "floatPct": 0,
+      "rx": 0,
+      "ry": 0,
+      "r": 0,
+      "decal": "",
+      "malhaNativa": {
+        "v": 1,
+        "tipo": "perfil",
+        "perfil": {
+          "lados": 20,
+          "aneis": [
+            [
+              0,
+              0,
+              0,
+              3,
+              3
+            ],
+            [
+              6,
+              0,
+              0,
+              13,
+              11
+            ],
+            [
+              17,
+              0,
+              0,
+              18,
+              15
+            ],
+            [
+              30,
+              0,
+              0,
+              17,
+              15
+            ],
+            [
+              43,
+              1,
+              0,
+              12,
+              11
+            ],
+            [
+              58,
+              3,
+              0,
+              8.5,
+              7.5
+            ],
+            [
+              73,
+              7,
+              2,
+              5.2,
+              4.3
+            ],
+            [
+              88,
+              16,
+              3,
+              2.9,
+              2.2
+            ],
+            [
+              96,
+              22,
+              5,
+              0.7,
+              0.6
+            ]
+          ]
+        },
+        "fx": {
+          "brilho": 0.66,
+          "raio": 20,
+          "particulas": 34,
+          "rosto": true
+        },
+        "cores": {},
+        "ajustes": [],
+        "pincel": []
+      }
+    }
+  ],
+  "clips": [
+    {
+      "id": "base",
+      "name": "Repouso",
+      "frames": 48,
+      "fps": 24,
+      "loop": true,
+      "origin": "manual",
+      "tracks": {}
+    }
+  ],
+  "arena": {
+    "start": {
+      "x": 230,
+      "z": 0,
+      "lift": 0,
+      "yaw": 0
+    },
+    "target": {
+      "x": 415,
+      "z": 0
+    },
+    "items": [],
+    "settings": {
+      "name": "",
+      "kind": "alcancar",
+      "stop": "manual",
+      "hold": 1,
+      "duration": 4,
+      "tolerance": 20,
+      "limit": 60,
+      "goal": null,
+      "base": "",
+      "recording": "auto",
+      "frames": 96,
+      "rules": {
+        "failFall": false,
+        "gait": false,
+        "tilt": null,
+        "contacts": null
+      },
+      "part": ""
+    },
+    "gravity": 290,
+    "grip": 88
+  },
+  "scene": {
+    "start": {
+      "x": 230,
+      "z": 0,
+      "lift": 0,
+      "yaw": 0
+    },
+    "target": {
+      "x": 415,
+      "z": 0
+    },
+    "items": [],
+    "settings": {},
+    "gravity": 290,
+    "grip": 88,
+    "dimension": "2d"
+  },
+  "game": {
+    "player": null,
+    "idle": null,
+    "motion": null,
+    "jump": null,
+    "fall": null
+  },
+  "direcao": {
+    "versao": 1,
+    "travas": [],
+    "planos": [],
+    "rigs": []
+  }
+}

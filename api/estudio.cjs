@@ -20,12 +20,40 @@ function run(){
     'aplicar <plano.json> <ticket>   Grava com revisão conferida.',
     'desfazer <base>             Volta à versão anterior.',
     'treino [gerações] [semente] [saida.json]   Simula; salva nova cópia opcional.',
+    'oficina-nova <saida.json> [pessoa|perfil]  Cria uma forma nativa.',
+    'oficina-ver <projeto.json> [id]    Lê regiões, índices e revisão.',
+    'oficina-editar <projeto.json> <id> <plano.json> <saida.json>  Grava nova cópia.',
     'travessia <saida.html> [cena.json]   Gera o trecho editável e independente do metrô.',
     'jogo <saida.html>           Gera jogo 3D independente.',
     'glb <saida.glb>             Exporta modelo e clipes articulados.',
     'mcp [--gravar]             Atende um cliente por stdio (padrão: somente leitura).'
   ].join('\n'));return;}
   if(cmd==='travessia')return out(save(file,require('./motor.cjs').HTMLTravessia(args[0]?JSON.parse(read(args[0],16384)):undefined),'.html'));
+  if(['oficina-nova','oficina-ver','oficina-editar'].includes(cmd)){
+    const {OficinaMalha:F,corpoOficina}=require('./motor.cjs');
+    if(cmd==='oficina-nova'){
+      const type=args[0]??'pessoa';check(['pessoa','perfil'].includes(type),'Escolha pessoa ou perfil.');
+      const id=type==='pessoa'?'viajante-adulto':'espirito';
+      const p=F.create(D.normal(M.newProject()),id,F.modelo(type),M,{clean:true});
+      if(type==='pessoa'){p.clips.push(...F.clips(M,id));p.game.player=id;p.game.idle='parado';p.game.motion='corrida';p.scene.dimension='3d';}
+      return out(create(file,p));
+    }
+    const p=workspace(file,false).project(),part=p.parts.find(q=>q.malhaNativa&&(!args[0]||q.id===args[0]));
+    check(part,'Use o ID de uma malha nativa presente no projeto.');
+    if(cmd==='oficina-ver'){
+      const m=F.baked(part.malhaNativa,corpoOficina);
+      return out({id:part.id,base:D.rev(p),malha:part.malhaNativa,vertices:m.vertices,faces:m.triangulos,regioes:m.regiao});
+    }
+    check(args[0]&&args[1]&&args[2],'Informe o ID, o plano JSON e um novo nome de projeto.');
+    const plan=JSON.parse(read(args[1],65536));
+    check(Array.isArray(plan)||plan.base===D.rev(p),'O projeto mudou. Leia de novo antes de editar.');
+    const family=M.descendants(p.parts,part.id);
+    check(!p.direcao?.travas?.some(id=>family.has(id)),'Conjunto protegido.');
+    const draft=F.edit(part.malhaNativa,Array.isArray(plan)?plan:plan.acoes,corpoOficina);
+    check(part.malhaNativa.parametros?.altura===draft.parametros?.altura,'Altura exige refazer os pontos de ancoragem. Use nova cópia.');
+    part.malhaNativa=draft;
+    return out(create(args[2],p));
+  }
   if(cmd==='catalogo')return out(D.catalog());
   if(cmd==='novo'||cmd==='demo'){
     const p=M.newProject();return out(create(file,cmd==='demo'?D.compile(p,D.demo(p)).projeto:p));

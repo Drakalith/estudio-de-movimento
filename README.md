@@ -4,9 +4,9 @@
 
 **Crie um personagem, filme uma cena e jogue com ele.**
 
-Versão 1.5 · Recorte jogável e laboratório de física · Em português · Funciona no navegador
+Versão 1.6 · Oficina 3D, recorte jogável e laboratório de física · Em português · Funciona no navegador
 
-[Abrir o arquivo do editor](Estudio-Direcao-IA-v1.5.html) · [Baixar ZIP](https://github.com/Drakalith/estudio-de-movimento/archive/refs/heads/evolucao-fisica.zip) · [Guia técnico](docs/GUIA.md)
+[Abrir o arquivo do editor](Estudio-Direcao-IA-v1.6.html) · [Baixar ZIP](https://github.com/Drakalith/estudio-de-movimento/archive/refs/heads/evolucao-fisica.zip) · [Guia técnico](docs/GUIA.md)
 
 </div>
 
@@ -17,6 +17,17 @@ Imagine que você está dirigindo um pequeno filme. O robô acima se chama **Nim
 **Preciso programar?** Não. Para experimentar, bastam um computador e um navegador com gráficos 3D ativados, como Chrome ou Edge. Não precisa conectar uma inteligência artificial.
 
 **Onde fica o que eu fiz?** Use **Projeto → Baixar projeto** para guardar uma cópia que pode editar depois. **Baixar filme HTML** cria uma sessão para assistir e **Baixar fase** cria outra para jogar.
+
+## Modele o viajante e um espírito
+
+Aperte **Oficina 3D**. Compare **Frente**, **Costas**, **Retrato** e **Corrida**. Ajuste a folga do moletom; depois escolha uma cor ou pinte uma face. A prévia não altera seu projeto até você aplicar.
+
+| Viajante adulto | Espírito de bruma |
+|---|---|
+| [![Moletom com mangas, bolso e capuz em pose de corrida](docs/telas/oficina-corrida.png)](docs/telas/oficina-corrida.png) | [![Espírito com rosto, cauda e pontos luminosos no espaço 3D](docs/telas/oficina-espirito.png)](docs/telas/oficina-espirito.png) |
+| [Projeto editável](exemplos/viajante-adulto.movimento.json) · [GLB com movimento](exemplos/viajante-adulto.glb) | [Projeto editável](exemplos/espirito.movimento.json) · [Perfil por anéis](docs/OFICINA.md#do-desenho-ao-volume-e-aos-efeitos) |
+
+O formato nativo mantém o molde, as cores e as juntas. A Oficina também transforma os contornos da **Lousa e nós** em uma superfície com espessura. [Faça o primeiro modelo passo a passo](docs/OFICINA.md).
 
 ## Jogue o prólogo por um instante: Último vagão
 
@@ -30,7 +41,7 @@ Imagine que você está dirigindo um pequeno filme. O robô acima se chama **Nim
 
 ## Experimente em um minuto
 
-1. No alto desta página, clique em **Baixar ZIP**. No Windows, clique com o botão direito no arquivo baixado e escolha **Extrair tudo**. Entre na pasta extraída e dê dois cliques em **Estudio-Direcao-IA-v1.5.html**. Se o GitHub mostrar um monte de texto quando você clica no HTML, volte e baixe o ZIP.
+1. No alto desta página, clique em **Baixar ZIP**. No Windows, clique com o botão direito no arquivo baixado e escolha **Extrair tudo**. Entre na pasta extraída e dê dois cliques em **Estudio-Direcao-IA-v1.6.html**. Se o GitHub mostrar um monte de texto quando você clica no HTML, volte e baixe o ZIP.
 2. Em **Direção IA**, abra **Exemplo: Nimbo e o portão**. Aperte ▶ para assistir. A câmera gira ao redor do Nimbo, chega perto e depois mostra o robô de lado. Clique em **Aplicar ao projeto** para usar esse exemplo.
 3. Em **Cena → Jogar**, segure **D** ou **→**. Pegue a moeda amarela, pise no botão vermelho, passe pelo portão e chegue à saída. **Espaço** pula, **R** reinicia e **Esc** volta à cena.
 

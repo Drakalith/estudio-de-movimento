@@ -14,3 +14,6 @@ A Bancada de Personagens é um aplicativo diferente. Inspecionei o seu HTML como
 
 A transição **estação → vagão → forja** usa a lente do Estúdio, mas não usa corpo/tecido de terceiros. O próximo recorte de masmorra deve provar primeiro a queda, o protagonismo da tocha e a ameaça dos esqueletos com boa leitura. Camadas, dano e recuperação devem ser compatíveis e configuráveis, não pré-requisito para a primeira interação.
 
+
+
+**Marco 1.6:** o Viajante tem uma malha contínua autoral com costuras, pesos, perfil editável e pintura por região/face. As juntas do motor preservam o controle em Cena; os cordões usam âncoras, gravidade e um colisor reduzido. A [Oficina 3D](OFICINA.md) não substitui o atlas e não transfere fluidos, órgãos ou dano da Bancada.

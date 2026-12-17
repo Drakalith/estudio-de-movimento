@@ -1,7 +1,7 @@
 'use strict';
 // glTF 2.0 binário, Y para cima. Mantém a hierarquia nativa e animação rígida.
 // Cada unidade do editor representa 1 cm. O arquivo nativo é a fonte de verdade.
-const {Movimento:M,Diretor:D,EstudioForma:E}=require('./motor.cjs'),mesh=require('./geometria.cjs');
+const {Movimento:M,Diretor:D,EstudioForma:E,OficinaMalha:F,corpoOficina}=require('./motor.cjs'),mesh=require('./geometria.cjs');
 const diff=(a,b)=>a.map((n,i)=>n-b[i]);
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const unit=v=>{const n=Math.hypot(...v);return n>1e-12?v.map(x=>x/n):[0,1,0];};
@@ -57,7 +57,7 @@ function binary(raw){
     if(!values.length||values.length%n||size+4*values.length>128_000_000)throw Error('Fluxo de vértices vazio, inconsistente ou maior que 128 MB.');
     const buf=Buffer.alloc(values.length*4);
     const view={buffer:0,byteOffset:size,byteLength:buf.length,...(target?{target:34962}:{})};
-    const acc={componentType:5126,type:n===1?'SCALAR':'VEC'+n,count:values.length/n,bufferView:doc.bufferViews.push(view)-1};
+    const acc={componentType:5126,type:n===16?'MAT4':n===1?'SCALAR':'VEC'+n,count:values.length/n,bufferView:doc.bufferViews.push(view)-1};
     const min=Array(n).fill(Infinity),max=Array(n).fill(-Infinity);
     for(let i=0;i<values.length;i++){
       const k=i%n,x=Math.fround(values[i]);if(!Number.isFinite(x))throw Error('Valor 3D não finito.');
@@ -67,6 +67,10 @@ function binary(raw){
     size+=buf.length;buffers.push(buf);return doc.accessors.push(acc)-1;
   }
   for(const q of p.parts){
+    if(q.ossoNativo||q.malhaNativa){
+      doc.nodes.push({name:q.name,translation:pos(q),rotation:rot(q),extras:{id:q.id,camada:q.layer}});
+      continue;
+    }
     const primitives=[];
     for(const {data,color,size:scale,offset} of groups(q)){
       const verts=[],norms=[];
@@ -95,6 +99,57 @@ function binary(raw){
   for(const q of p.parts){
     const parent=doc.nodes[q.parent?ids.get(q.parent):0];(parent.children??=[]).push(ids.get(q.id));
   }
+  // Skins glTF usam os mesmos pesos e posições de repouso que o visor.
+  // O pai das joints e da malha é deslocado em conjunto quando se ancora o chão.
+  function unsigned(values,n,index=false){
+    if(!values.length||values.length%n)throw Error('Índices incompletos.');
+    const buf=Buffer.alloc((values.length*2+3)&~3);
+    for(let i=0;i<values.length;i++){
+      const x=values[i];if(!Number.isInteger(x)||x<0||x>=65536)throw Error('Índice glTF fora da faixa.');
+      buf.writeUInt16LE(x,i*2);
+    }
+    const view={buffer:0,byteOffset:size,byteLength:values.length*2,target:index?34963:34962};
+    const acc={componentType:5123,type:n===1?'SCALAR':'VEC'+n,count:values.length/n,bufferView:doc.bufferViews.push(view)-1};
+    size+=buf.length;buffers.push(buf);return doc.accessors.push(acc)-1;
+  }
+  for(const q of p.parts.filter(a=>a.malhaNativa)){
+    const raw=F.baked(q.malhaNativa,corpoOficina),world=F.transform(q,M,raw,mats),positions=[],normals=[],jointData=[],weights=[];
+    const tags=Object.fromEntries(F.bones.map(([tag],i)=>[tag,i]));
+    const skin=q.malhaNativa.tipo==='pessoa';
+    for(const [i,point] of raw.points.entries()){
+      const at=i*6,v=[world[at]*.01,-world[at+1]*.01,world[at+2]*.01];
+      low=Math.min(low,v[1]);positions.push(...v);normals.push(...unit([world[at+3],-world[at+4],world[at+5]]));
+      if(skin){const a=tags[point.tag]??0,b=tags[point.tag2]??a,w=a===b?0:point.t;
+        const d=w>.999999?1:w<.000001?0:w;
+        jointData.push(d===1?b:a,d===0||d===1?0:b,0,0);weights.push(d===1?1:1-d,d===1?0:d,0,0);}
+    }
+    const attributes={POSITION:access(positions,3,true,true),NORMAL:access(normals,3,false,true),
+      ...(skin?{JOINTS_0:unsigned(jointData,4),WEIGHTS_0:access(weights,4,false,true)}:{})};
+    const primitive=raw.groups.map(g=>{
+      const seq=Array.from(g.ids);
+      for(let i=0;i<seq.length;i+=3){const t=seq[i+1];seq[i+1]=seq[i+2];seq[i+2]=t;}
+      const m=material(g.cor,q.malhaNativa.tipo==='perfil'?'vidro':'tecido');
+      if(!skin&&q.malhaNativa.fx?.brilho&&g.cor===(q.malhaNativa.cores.vidro??F.defs.vidro))
+        doc.materials[m].emissiveFactor=rgb(g.cor).map(v=>v*q.malhaNativa.fx.brilho*.65);
+      return {attributes,indices:unsigned(seq,1,true),material:m};
+    });
+    const node={name:q.name+' · superfície',mesh:doc.meshes.push({name:q.id+'-malha',primitives:primitive})-1,extras:{id:q.id+'-malha',triangulos:raw.triangulos}};
+    if(skin){
+      const rest=F.bones.map(([tag])=>mats.get(F.idFor(q.id,tag)));
+      const sign=[1,-1,1],flat=[];
+      for(const f of rest){
+        const b=f.basis.map((a,j)=>a.map((v,i)=>v*sign[i]*sign[j]));
+        const t=[f.x*.01,-f.y*.01,f.z*.01];
+        flat.push(b[0][0],b[1][0],b[2][0],0,b[0][1],b[1][1],b[2][1],0,b[0][2],b[1][2],b[2][2],0,
+          -M.dot(b[0],t),-M.dot(b[1],t),-M.dot(b[2],t),1);
+      }
+      (doc.skins??=[]).push({name:q.id,skeleton:ids.get(q.id),joints:F.bones.map(([tag])=>ids.get(F.idFor(q.id,tag))),inverseBindMatrices:access(flat,16)});
+      node.skin=doc.skins.length-1;
+    }
+    const meshIndex=doc.nodes.push(node)-1;
+    if(skin)doc.scenes[0].nodes.push(meshIndex);else doc.nodes[0].children.push(meshIndex);
+  }
+
   doc.nodes[0].translation=[-root.x*.01,-low,-root.z*.01];
   for(const c of p.clips){
     if(c.diagnostico)continue;

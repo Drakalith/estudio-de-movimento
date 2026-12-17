@@ -11,7 +11,7 @@ swap("      gl_Position=vec4(dot(q,right)*screen.x,-dot(q,down)*screen.y,-dot(q,
         gl_Position=vec4(dot(q,right)*screen.x*lens,-dot(q,down)*screen.y*lens,
           (far+near)/(far-near)*lensDepth-2.0*far*near/(far-near),lensDepth);
       }else gl_Position=vec4(dot(q,right)*screen.x,-dot(q,down)*screen.y,-d/depthRange,1.0);""")
-swap("    uniform float flatShade, cracked, paintSize;","""    uniform float flatShade, cracked, paintSize, look, emission;
+swap("    uniform float flatShade, cracked, paintSize;","""    uniform float flatShade, cracked, paintSize, look, emission, halo;
     uniform vec3 glow, haze, lampOne, lampTwo;
     varying vec3 world; varying float lensDepth;""")
 swap("      gl_FragColor=vec4(surface*mix(light,1.0,flatShade)*(1.0-.67*line*cracked),tint.a);","""      vec3 rgb=surface*mix(light,1.0,flatShade)*(1.0-.67*line*cracked);
@@ -25,9 +25,11 @@ swap("      gl_FragColor=vec4(surface*mix(light,1.0,flatShade)*(1.0-.67*line*cra
         rgb=mix(surface*soft,surface,emission);
         rgb=mix(rgb,haze,smoothstep(376.0,1120.0,lensDepth)*.85);
       }
-      gl_FragColor=vec4(rgb,tint.a);""")
-swap("'painted','restPaint'].map","'painted','restPaint','lens','look','glow','haze','lampOne','lampTwo','emission'].map")
-swap("function render(value,origin,matrix,size,color,alpha=1,flat=false,cracked=false,texture=null){","function render(value,origin,matrix,size,color,alpha=1,flat=false,cracked=false,texture=null,emission=0){\n    gl.uniform1f(uniform.emission,emission);")
+      float opacity=tint.a;
+      if(halo>.5){float d=length(vec2(local.x,local.y-.5)*2.0);opacity*=pow(max(0.0,1.0-d),2.6);}
+      gl_FragColor=vec4(mix(rgb,surface,emission),opacity);""")
+swap("'painted','restPaint'].map","'painted','restPaint','lens','look','glow','haze','lampOne','lampTwo','emission','halo'].map")
+swap("function render(value,origin,matrix,size,color,alpha=1,flat=false,cracked=false,texture=null){","function render(value,origin,matrix,size,color,alpha=1,flat=false,cracked=false,texture=null,emission=0,halo=0){\n    gl.uniform1f(uniform.emission,emission);gl.uniform1f(uniform.halo,halo);")
 swap("    const delta=sub(vector(p),center);\n    return {x:width/2+M.dot(delta,right)*scale,y:height/2+M.dot(delta,down)*scale,z:M.dot(delta,forward)};","""    const delta=sub(vector(p),center),z=M.dot(delta,forward),d=lens?lens/(lens-z):1;
     return {x:width/2+M.dot(delta,right)*scale*d,y:height/2+M.dot(delta,down)*scale*d,z,behind:lens>0&&lens-z<6};""")
 swap("    const base=add(center,add(mul(right,(x-width/2)/scale),mul(down,(y-height/2)/scale)));\n    return {base,dir:forward};","""    const offset=add(mul(right,(x-width/2)/scale),mul(down,(y-height/2)/scale));

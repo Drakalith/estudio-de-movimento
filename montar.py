@@ -46,8 +46,22 @@ swap("const key=poseAt(clip?.tracks?.[p.id],time),k=p===actor?{...key,x:0,y:0,z:
 swap("if(time===track[0].f)return track[0];","if(time===track[0].f)return {...track[0]};")
 swap("    return track[track.length-1];","    return {...track[track.length-1]};")
 # O jogo e a Cena compartilham o código do visor, geometria, hierarquia e amostragem.
-body=text('src/avatar.js')+'\n'+text('src/som.js')+'\n'+text('src/corpo.js')+'\n'+text('src/equilibrio.js')
+body=text('src/fio-oficina.js')+'\n'+text('src/oficina-3d.js')+'\n'+text('src/corpo-oficina.js')+'\n'+text('src/avatar.js')+'\n'+text('src/som.js')+'\n'+text('src/corpo.js')+'\n'+text('src/equilibrio.js')
 swap('const Movimento = (() => {',body+'\nconst Movimento = (() => {')
+# Dados nativos da oficina entram no mesmo projeto e não geram HTML/JS.
+swap("...(Object.keys(physical).length?{physical}:{}),...(texture?", """...(p.ossoNativo===true?{ossoNativo:true}:{}),...(p.malhaNativa?{malhaNativa:OficinaMalha.spec(p.malhaNativa)}:{}),
+        ...(Object.keys(physical).length?{physical}:{}),...(texture?""")
+swap("    check(Array.isArray(data.clips)", """    for(const p of parts)if(p.malhaNativa){
+      if(p.malhaNativa.tipo==='pessoa'){
+        check(!p.parent);
+        for(const [tag,parent] of OficinaMalha.bones.slice(1)){
+          const q=ids.get(OficinaMalha.idFor(p.id,tag));
+          check(q?.ossoNativo&&q.parent===OficinaMalha.idFor(p.id,parent));
+        }
+      }
+      if(p.malhaNativa.ajustes.length||p.malhaNativa.pincel.length)OficinaMalha.baked(p.malhaNativa,corpoOficina);
+    }
+    check(Array.isArray(data.clips)""")
 swap('    return {version:3,name:data.name,parts,clips,arena:ArenaFisica.read(data.arena),scene,game,...(direcao?{direcao}:{}),',"""    CorpoDiretor.bind(parts,clips,direcao);
     return {version:3,name:data.name,parts,clips,arena:ArenaFisica.read(data.arena),scene,game,...(direcao?{direcao}:{}),""")
 swap('  function train(parts,arena,objective){\n    const m=model(parts,objective.part,arena);',"""  function train(parts,arena,objective){
@@ -117,53 +131,9 @@ tail=tail.replace("  function keydown(e){\n    if(e.code==='KeyB'", """  functio
 tail=tail.replace("addEventListener('wheel',e=>{if(dimension==='3d')", "addEventListener('wheel',e=>{if(e.target.closest?.('[data-palco],#lab'))return;if(dimension==='3d')")
 alerts=alerts.replace("  function notifyGame(event,itemId){","  function notifyGame(event,itemId){\n    soundEvent(event);")
 
-# A perspectiva e a luz são opcionais: os projetos anteriores continuam ortográficos.
-swap("let yaw=.46,pitch=.30,zoom=1;","let yaw=.46,pitch=.30,zoom=1,lens=0,lighting=null;")
-swap("uniform float depthRange,restPaint;","uniform float depthRange,restPaint,lens;")
-assert s.count("varying vec3 normal, local, localNormal;")==2
-s=s.replace("varying vec3 normal, local, localNormal;","varying vec3 normal, local, localNormal; varying vec3 world; varying float lensDepth;",1)
-swap("      gl_Position=vec4(dot(q,right)*screen.x,-dot(q,down)*screen.y,-dot(q,forward)/depthRange,1.0);","""      world=q+center;
-      float d=dot(q,forward);
-      lensDepth=lens-d;
-      if(lens>0.0){
-        float near=6.0,far=depthRange;
-        gl_Position=vec4(dot(q,right)*screen.x*lens,-dot(q,down)*screen.y*lens,
-          (far+near)/(far-near)*lensDepth-2.0*far*near/(far-near),lensDepth);
-      }else gl_Position=vec4(dot(q,right)*screen.x,-dot(q,down)*screen.y,-d/depthRange,1.0);""")
-swap("    uniform float flatShade, cracked, paintSize;","""    uniform float flatShade, cracked, paintSize, look, emission;
-    uniform vec3 glow, haze, lampOne, lampTwo;
-    varying vec3 world; varying float lensDepth;""")
-swap("      gl_FragColor=vec4(surface*mix(light,1.0,flatShade)*(1.0-.67*line*cracked),tint.a);","""      vec3 rgb=surface*mix(light,1.0,flatShade)*(1.0-.67*line*cracked);
-      if(look>0.0){
-        vec3 n=normalize(normal);
-        float l1=1.0/(1.0+pow(length(lampOne-world)/126.0,2.0));
-        float l2=1.0/(1.0+pow(length(lampTwo-world)/112.0,2.0));
-        vec3 soft=vec3(.44,.54,.69)*light+
-          vec3(.35,.61,.83)*l1*(.38+.62*max(dot(n,normalize(lampOne-world)),0.0))+
-          glow*l2*(.35+.65*max(dot(n,normalize(lampTwo-world)),0.0));
-        rgb=mix(surface*soft,surface,emission);
-        rgb=mix(rgb,haze,smoothstep(376.0,1120.0,lensDepth)*.85);
-      }
-      gl_FragColor=vec4(rgb,tint.a);""")
-swap("'painted','restPaint'].map","'painted','restPaint','lens','look','glow','haze','lampOne','lampTwo','emission'].map")
-swap("function render(value,origin,matrix,size,color,alpha=1,flat=false,cracked=false,texture=null){","function render(value,origin,matrix,size,color,alpha=1,flat=false,cracked=false,texture=null,emission=0){\n    gl.uniform1f(uniform.emission,emission);")
-swap("    const delta=sub(vector(p),center);\n    return {x:width/2+M.dot(delta,right)*scale,y:height/2+M.dot(delta,down)*scale,z:M.dot(delta,forward)};","""    const delta=sub(vector(p),center),z=M.dot(delta,forward),d=lens?lens/(lens-z):1;
-    return {x:width/2+M.dot(delta,right)*scale*d,y:height/2+M.dot(delta,down)*scale*d,z,behind:lens>0&&lens-z<6};""")
-swap("    const base=add(center,add(mul(right,(x-width/2)/scale),mul(down,(y-height/2)/scale)));\n    return {base,dir:forward};","""    const offset=add(mul(right,(x-width/2)/scale),mul(down,(y-height/2)/scale));
-    if(lens)return {base:add(center,mul(forward,lens)),dir:unit(sub(mul(forward,lens),offset))};
-    return {base:add(center,offset),dir:forward};""")
-swap("gl.clearColor(transparent?0:.071,transparent?0:.102,transparent?0:.109,transparent?0:1);\n    gl.clear", """gl.clearColor(transparent?0:lighting?.haze?.[0]??.071,transparent?0:lighting?.haze?.[1]??.102,transparent?0:lighting?.haze?.[2]??.109,transparent?0:1);
-    gl.uniform1f(uniform.look,lighting?1:0);gl.uniform1f(uniform.lens,lens);
-    if(lighting)for(const k of ['glow','haze','lampOne','lampTwo'])gl.uniform3fv(uniform[k],lighting[k]);
-    gl.clear""")
-swap("Math.max(1600,furthest*1.2)","Math.max(1600,furthest*1.2+lens)")
-assert s.count("vector(f),matrix,size,tint(p.color),alpha,flat,p.cracked,texture)") == 2
-s=s.replace("vector(f),matrix,size,tint(p.color),alpha,flat,p.cracked,texture)","vector(f),matrix,size,tint(p.color),alpha,flat,p.cracked,texture,p.emission??0)")
-swap("function snapshot(){return {center:[...center],yaw,pitch,zoom};}","function snapshot(){return {center:[...center],yaw,pitch,zoom,...(lens?{perspectiva:lens}:{}),...(lighting?{luz:lighting}:{})};}")
-swap("center=[...saved.center];yaw=saved.yaw;pitch=saved.pitch;zoom=saved.zoom;camera();",
-     "center=[...saved.center];yaw=saved.yaw;pitch=saved.pitch;zoom=saved.zoom;lens=saved.perspectiva??0;lighting=saved.luz??null;camera();")
-
-
+exec(text('src/visor-lentes.py'))
+swap("  function setWire(value){wire=value;}",text('src/visor-malha.js')+"\n  function setWire(value){wire=value;}")
+swap("        if(covered.has(p.id)||!f)continue;","        if(covered.has(p.id)||!f||p.ossoNativo)continue;\n        if(p.malhaNativa){drawCraft(p,mats,alpha,flat);continue;}")
 shared=['modelagem','textura-pixel','motor','superficie-nos','fisica-arena','visor-3d']
 snippet="function fontesJogo(){return "+json.dumps(shared)+".map(id=>document.getElementById(id).textContent).join('\\n');}"
 native=gameblock[:start_game]+snippet+"\nfunction executarJogoCena(config){\n"+text('src/jogo.js')+'\n'+alerts+tail
@@ -186,7 +156,7 @@ names=['modelagem','textura-pixel','motor','superficie-nos','fisica-arena','jogo
 core=text("src/diretor.js")
 base="\n".join(block(k) for k in names).replace(snippet,"function fontesJogo(){return "+json.dumps(libs,ensure_ascii=False)+";}")
 (ROOT/'api').mkdir(exist_ok=True)
-(ROOT/'api/motor.cjs').write_text("// Gerado por montar.py. Fonte: original.html e src/diretor.js\n"+base+'\n'+core+'\n'+trav_core+trav_fn+'\nmodule.exports={Movimento,ArenaFisica,Diretor,JogoCena,EstudioForma,Equilibrio,PalcoSom,PonteAvatar,Travessia,CenarioTravessia,HTMLTravessia};\n',encoding='utf-8')
+(ROOT/'api/motor.cjs').write_text("// Gerado por montar.py. Fonte: original.html e src/diretor.js\n"+base+'\n'+core+'\n'+trav_core+trav_fn+'\nmodule.exports={Movimento,ArenaFisica,Diretor,JogoCena,EstudioForma,Equilibrio,PalcoSom,PonteAvatar,Travessia,CenarioTravessia,HTMLTravessia,OficinaMalha,corpoOficina,FioOficina};\n',encoding='utf-8')
 # Reaproveita os triângulos do próprio visor. Nada é renderizado nem baixado no Node.
 visor=block('visor-3d')
 vec=visor[visor.index("  const add="):visor.index("  const vector=")]
@@ -196,13 +166,15 @@ mesh=mesh.replace('const value=buffer(vertices,gl.TRIANGLES);','const value=vert
 (ROOT/'api'/'geometria.cjs').write_text("// Gerado diretamente de visor3D.mesh no HTML original.\nconst cache=new Map();\n"+vec+mesh+"\nmodule.exports=mesh;\n",encoding='utf-8')
 swap('        <button id="dir-abrir"', '        <button id="abrir-travessia" type="button">Último vagão</button>\n        <button id="dir-abrir"')
 swap('  <script id="modelagem">',text('src/travessia-editor.html')+'\n  <script id="modelagem">')
+swap('        <button id="abrir-travessia"', '        <button id="oficina-abrir" type="button">Oficina 3D</button>\n        <button id="abrir-travessia"')
+swap('  <script id="modelagem">',text('src/oficina-3d.html')+'\n  <script id="modelagem">')
 def optional(name):
     return text('src/'+name) if (ROOT/'src'/name).exists() else ''
-swap('</style>\n</head>',optional('painel.css')+'\n</style>\n</head>')
+swap('</style>\n</head>',optional('painel.css')+'\n'+text('src/oficina-3d.css')+'\n</style>\n</head>')
 swap('  <script id="modelagem">',optional('painel.html').replace('<!--SOM_CSS-->',text('src/som.css')).replace('<!--SOM_HTML-->',text('src/som.html'))+'\n  <script id="modelagem">')
 swap("  <script>'use strict';\n\n(() => {\n  const M=Movimento, A=ArenaFisica;",'<script id="diretor-core">\n'+core+'\n</script>\n<script id="cinema">\n'+optional("cinema.js")+'\n</script>\n'+"  <script>'use strict';\n\n(() => {\n  const M=Movimento, A=ArenaFisica;")
-swap('  checkpoint=snapshot();historyButtons();\n\n  function tick(time) {','  checkpoint=snapshot();historyButtons();\n'+optional("painel.js")+'\n'+optional('travessia-editor.js')+'\n  function tick(time) {')
+swap('  checkpoint=snapshot();historyButtons();\n\n  function tick(time) {','  checkpoint=snapshot();historyButtons();\n'+optional("painel.js")+'\n'+optional('travessia-editor.js')+'\n'+text('src/oficina-3d-web.js')+'\n  function tick(time) {')
 swap('<script id="cinema">','<script id="travessia-core">\n'+trav_core+trav_fn+'</script>\n<script id="cinema">')
-(ROOT/'Estudio-Direcao-IA-v1.5.html').write_text(s,encoding="utf-8")
+(ROOT/'Estudio-Direcao-IA-v1.6.html').write_text(s,encoding="utf-8")
 print('Estúdio montado:',len(s.encode('utf8')),'bytes')
 

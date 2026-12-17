@@ -1,0 +1,115 @@
+{
+  "browser": "131.0.6778.204",
+  "personagem": {
+    "triangulos": 9392,
+    "vertices": 4829,
+    "regioes": [
+      [
+        "capuz",
+        0
+      ],
+      [
+        "tecido",
+        48
+      ],
+      [
+        "costura",
+        352
+      ],
+      [
+        "punho",
+        400
+      ],
+      [
+        "pele",
+        748
+      ],
+      [
+        "bolso",
+        1516
+      ],
+      [
+        "cordao",
+        2032
+      ],
+      [
+        "calca",
+        2224
+      ],
+      [
+        "barra",
+        2744
+      ],
+      [
+        "sapato",
+        2798
+      ],
+      [
+        "sola",
+        2958
+      ],
+      [
+        "cadarco",
+        3078
+      ],
+      [
+        "labio",
+        5024
+      ],
+      [
+        "olho",
+        5144
+      ],
+      [
+        "iris",
+        5540
+      ],
+      [
+        "pupila",
+        5864
+      ],
+      [
+        "brilho",
+        6120
+      ],
+      [
+        "sobrancelha",
+        6240
+      ],
+      [
+        "cabelo",
+        8098
+      ],
+      [
+        "mecha",
+        8490
+      ]
+    ],
+    "base": "73902a3509e6c6c5"
+  },
+  "espirito": {
+    "triangulos": 1642,
+    "vertices": 833,
+    "regioes": [
+      [
+        "vidro",
+        0
+      ],
+      [
+        "pupila",
+        1000
+      ],
+      [
+        "brilho",
+        1192
+      ]
+    ],
+    "base": "61ab9c564ed30a9a"
+  },
+  "corAplicada": "3a715a",
+  "reabriu": true,
+  "idEstavel": true,
+  "aplicouEmJogo": true,
+  "erros": [],
+  "rede": []
+}
